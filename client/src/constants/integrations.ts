@@ -6,68 +6,80 @@ export const INTEGRATION_TABS: IntegrationTab[] = [
     label: 'UNIVERSAL REST',
     sublabel: 'Language-neutral telemetry submit',
     howItWorks:
-      'Any runtime can send telemetry to APIScope with a signed HTTP request. The ingest endpoint validates the API key, accepts the payload, and queues the event for processing.',
+      'Any runtime can send telemetry to APIScope with a signed HTTP request. The ingest endpoint validates the x-api-key header, checks canIngest permissions, validates required fields (serviceName, endpoint, method, statusCode, latencyMs), and queues the event for processing. Returns 202 Accepted on success.',
     language: 'bash',
-    code: `curl -X POST https://api.apiscope.dev/api/hit \\
+    code: `curl -X POST http://localhost:5000/api/hit \\
   -H "Content-Type: application/json" \\
-  -H "x-api-key: $APISCOPE_KEY" \\
+  -H "x-api-key: $MONITORING_API_KEY" \\
   -d '{
+    "serviceName": "orders-api",
+    "endpoint": "/orders",
     "method": "GET",
-    "path": "/orders",
     "statusCode": 200,
-    "responseTime": 42
+    "latencyMs": 42
   }'`,
   },
   {
     id: 'node-express',
     label: 'NODE.JS / EXPRESS',
-    sublabel: 'High-speed middleware pattern',
+    sublabel: 'res.end() hook middleware',
     howItWorks:
-      'Attach the middleware once and it records completed responses without blocking route handlers. Events are submitted after the response lifecycle so user-facing latency stays low.',
+      'The middleware monkey-patches res.end() to measure response time. After the response completes, it dispatches {serviceName, endpoint, method, statusCode, latencyMs} via setImmediate() so the user\'s response is never delayed. Failures are silently swallowed to prevent monitoring from disrupting your application.',
     language: 'ts',
-    code: `import express from 'express';
-import { apiscope } from '@apiscope/express';
+    code: `const express = require('express');
+const monitor = require('./monitoring');
 
 const app = express();
 
-app.use(apiscope({
-  apiKey: process.env.APISCOPE_KEY,
-  serviceName: 'orders-api'
+// Hooks into res.end() — zero blocking
+app.use(monitor({
+  apiKey: process.env.MONITORING_API_KEY,
+  serviceName: 'orders-api',
+  endpoint: 'http://localhost:5000/api/hit'
 }));`,
   },
   {
     id: 'python-fast',
-    label: 'PYTHON / FLASK / FAST',
-    sublabel: 'Small adapter for Python services',
+    label: 'PYTHON / ANY LANGUAGE',
+    sublabel: 'Direct HTTP integration',
     howItWorks:
-      'Python applications can wrap request handling and report timing data when a response is produced. The same event contract works across Flask, FastAPI, and worker-backed services.',
+      'Any language that speaks HTTP can submit telemetry. Send a POST with the required fields and your x-api-key header. The ingest endpoint validates and queues the event identically regardless of the client language.',
     language: 'py',
-    code: `from apiscope import APIScope
+    code: `import requests, time
 
-monitor = APIScope(
-    api_key=os.environ["APISCOPE_KEY"],
-    service_name="billing-api"
-)
+start = time.time()
+# ... your API handler logic ...
+latency = (time.time() - start) * 1000
 
-app.middleware("http")(monitor.fastapi())`,
+requests.post(
+    "http://localhost:5000/api/hit",
+    json={
+        "serviceName": "billing-api",
+        "endpoint": "/checkout",
+        "method": "POST",
+        "statusCode": 201,
+        "latencyMs": round(latency, 2)
+    },
+    headers={"x-api-key": os.environ["MONITORING_API_KEY"]}
+)`,
   },
   {
     id: 'payload-schema',
     label: 'PAYLOAD SCHEMA',
-    sublabel: 'Stable event contract',
+    sublabel: 'Required event contract',
     howItWorks:
-      'The payload schema keeps integrations predictable while allowing optional metadata for richer analysis. Required fields stay compact so events remain cheap to send and process.',
+      'The IngestService validates all five required fields before queueing. Invalid methods, out-of-range status codes (100-599), and negative latency values are rejected with 400 errors. The server assigns eventId, timestamp, and links clientId from the API key automatically.',
     language: 'json',
     code: `{
+  "serviceName": "checkout-api",
+  "endpoint": "/checkout",
   "method": "POST",
-  "path": "/checkout",
   "statusCode": 201,
-  "responseTime": 88,
-  "timestamp": "2026-06-12T08:45:00.000Z",
-  "metadata": {
-    "region": "ap-south-1",
-    "release": "2026.06.12"
-  }
-}`,
+  "latencyMs": 88
+}
+
+// Server auto-adds on ingest:
+// eventId, timestamp, clientId,
+// apiKeyId, ip, userAgent`,
   },
 ];

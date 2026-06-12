@@ -83,22 +83,27 @@ function FeatureCard({ feature, index }: { feature: FeatureCardType; index: numb
 
   return (
     <RevealWrapper delay={index * 0.06}>
-      <article className="group relative min-h-[240px] overflow-hidden border-b border-r border-border p-8 transition-colors duration-200 ease-out hover:bg-surface-alt">
-        <div className="flex h-9 w-9 items-center justify-center border border-border bg-surface-alt text-text-muted">
-          <Icon className="h-4 w-4" />
-        </div>
+      <article className="group relative min-h-[280px] overflow-hidden border-b border-r border-border p-8 transition-colors duration-200 ease-out hover:bg-surface-alt">
 
+        {/* 
         <div className="absolute right-6 top-6 text-text-muted transition-colors duration-200 ease-out group-hover:text-accent">
           <ArrowIcon />
-        </div>
+        </div> */}
 
-        <div className="pointer-events-none absolute bottom-12 right-6 text-border opacity-40 transition-opacity duration-200 ease-out group-hover:opacity-60">
+        {/* <div className="pointer-events-none absolute bottom-12 right-6 text-border opacity-40 transition-opacity duration-200 ease-out group-hover:opacity-60">
           <Icon className="h-[120px] w-[120px]" />
+        </div> */}
+
+        <div className="flex items-center justify-between">
+          <h3 className=" font-display text-xl font-extrabold uppercase text-text-primary">
+            {feature.title}
+          </h3>
+
+          <div className="flex h-9 w-9 items-center justify-center border border-border bg-surface-alt text-text-muted">
+            <Icon className="h-4 w-4" />
+          </div>
         </div>
 
-        <h3 className="mt-6 font-display text-xl font-extrabold uppercase text-text-primary">
-          {feature.title}
-        </h3>
         <p className="mt-2 max-w-[280px] font-sans text-sm leading-relaxed text-text-muted">
           {feature.description}
         </p>
@@ -118,26 +123,20 @@ function FeatureCard({ feature, index }: { feature: FeatureCardType; index: numb
 function FeaturesSection() {
   return (
     <Section id="features" className="border-t border-border bg-background">
-      <div className="mb-16 max-w-[420px]">
+      <div className="mb-16 max-w-[620px]">
         <RevealWrapper>
           <SectionLabel number="02" text="CORE FEATURES" />
         </RevealWrapper>
 
         <div className="font-display text-5xl font-extrabold uppercase leading-[0.7] lg:text-6xl xl:text-7xl">
           <RevealWrapper delay={0.05}>
-            <h2 className="text-text-primary">Everything</h2>
+            <h2 className="text-text-primary">Everything You Need</h2>
           </RevealWrapper>
-          <RevealWrapper delay={0.1}>
-            <div className="text-text-primary">You Need</div>
-          </RevealWrapper>
+
           <RevealWrapper delay={0.15}>
-            <div className="text-text-secondary">To Manage</div>
+            <div className="text-text-secondary">To Manage Your APIs<span className="text-accent">.</span></div>
           </RevealWrapper>
-          <RevealWrapper delay={0.2}>
-            <div className="text-text-secondary">
-              Your APIs<span className="text-accent">.</span>
-            </div>
-          </RevealWrapper>
+
         </div>
       </div>
 

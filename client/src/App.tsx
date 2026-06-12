@@ -3,6 +3,11 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
 const ComingSoonPage = lazy(() => import('@/pages/ComingSoonPage'));
+const DocsPage = lazy(() => import('@/pages/DocsPage'));
+const PrivacyPage = lazy(() => import('@/pages/legal/PrivacyPage'));
+const TermsPage = lazy(() => import('@/pages/legal/TermsPage'));
+const DpaPage = lazy(() => import('@/pages/legal/DpaPage'));
+const AcceptableUsePage = lazy(() => import('@/pages/legal/AcceptableUsePage'));
 
 function App() {
   return (
@@ -13,7 +18,11 @@ function App() {
         <Route path="/events" element={<ComingSoonPage title="Events" />} />
         <Route path="/analytics" element={<ComingSoonPage title="Analytics" />} />
         <Route path="/billing" element={<ComingSoonPage title="Billing" />} />
-        <Route path="/docs" element={<ComingSoonPage title="Docs" />} />
+        <Route path="/docs" element={<DocsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/dpa" element={<DpaPage />} />
+        <Route path="/acceptable-use" element={<AcceptableUsePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

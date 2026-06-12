@@ -269,8 +269,8 @@ function IntegrationsSection() {
 
       <div className="mt-12 grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
         <AnimatedCounter prefix="< " target={2} suffix="MS" label="Middleware overhead" />
-        <AnimatedCounter target={99.9} suffix="%" decimals={1} label="Ingest uptime SLA" />
-        <AnimatedCounter target={10} suffix="M+" label="Events processed daily" />
+        <AnimatedCounter target={202} label="Accepted status code" />
+        <AnimatedCounter target={30} suffix=" DAY" label="TTL event retention" />
       </div>
     </section>
   );

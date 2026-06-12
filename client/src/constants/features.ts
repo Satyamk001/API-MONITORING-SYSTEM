@@ -5,42 +5,42 @@ export const FEATURES: FeatureCard[] = [
     icon: 'activity',
     title: 'Live Traffic Tracking',
     description:
-      'Capture request method, route, status code, latency, and client identity as events move through production systems.',
-    tags: ['LIVE DATA', 'STATS'],
+      'Capture serviceName, endpoint, method, statusCode, latencyMs, clientId, ip, and userAgent for every API hit through validated ingest events.',
+    tags: ['LIVE DATA', 'ZOD VALIDATED'],
   },
   {
     icon: 'layers',
     title: 'Queue Processing',
     description:
-      'Move ingestion work off the request path with durable RabbitMQ delivery and asynchronous processing.',
-    tags: ['RABBITMQ', 'ASYNC'],
+      'Move ingestion off the request path with a durable RabbitMQ queue, confirm-channel publishing, Dead Letter Queue routing, and Circuit Breaker protection (CLOSED → OPEN → HALF_OPEN).',
+    tags: ['RABBITMQ', 'CIRCUIT BREAKER'],
   },
   {
     icon: 'database',
     title: 'Multi-DB Storage',
     description:
-      'Persist operational events and relational account data across MongoDB and PostgreSQL with clear ownership.',
-    tags: ['MONGO', 'POSTGRES'],
+      'Raw event documents persist in MongoDB with compound indexes and a 30-day TTL. Aggregated time-bucketed metrics upsert into PostgreSQL via atomic ON CONFLICT DO UPDATE.',
+    tags: ['MONGO RAW', 'PG METRICS'],
   },
   {
     icon: 'shield',
     title: 'JWT Auth & API Keys',
     description:
-      'Protect tenant access with signed user sessions and scoped keys for monitored applications.',
-    tags: ['KEYS', 'SECURITY'],
+      'User sessions use signed JWT tokens. Monitored applications authenticate via x-api-key header with canIngest permission checks and client active-status verification.',
+    tags: ['X-API-KEY', 'JWT'],
   },
   {
     icon: 'bar-chart-2',
     title: 'Analytics Engine',
     description:
-      'Aggregate hit volume, endpoint health, error ratios, and latency patterns for quick operational review.',
-    tags: ['METRICS', 'AGGREGATION'],
+      'Hourly time-bucket aggregation with weighted average latency recalculation, LEAST/GREATEST for min/max tracking, and per-endpoint error rate computation on every upsert.',
+    tags: ['TIME BUCKETS', 'UPSERT'],
   },
   {
     icon: 'code-2',
     title: 'SDK Integration',
     description:
-      'Add telemetry to server applications through a small middleware pattern or direct REST event submission.',
-    tags: ['NODE.JS', 'ANY LANG'],
+      'Express middleware monkey-patches res.end() to measure response time and dispatches telemetry via setImmediate() — zero blocking, silent failure mode, works with any HTTP framework.',
+    tags: ['RES.END HOOK', 'ANY LANG'],
   },
 ];

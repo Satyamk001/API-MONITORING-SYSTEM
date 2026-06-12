@@ -19,9 +19,9 @@ function CursorDot() {
       y.set(nextY);
       setVisible(
         event.clientX > 0 &&
-          event.clientY > 0 &&
-          event.clientX < window.innerWidth &&
-          event.clientY < window.innerHeight,
+        event.clientY > 0 &&
+        event.clientX < window.innerWidth &&
+        event.clientY < window.innerHeight,
       );
     };
 
@@ -43,7 +43,7 @@ function CursorDot() {
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[9999] h-2.5 w-2.5 rounded-full bg-accent-blue"
+      className="pointer-events-none fixed left-0 top-0 z-[9999] h-8 w-8 rounded-full bg-accent-blue bg-transparent border border-accent-blue"
       style={{ x: springX, y: springY, opacity: visible ? 1 : 0 }}
     />
   );

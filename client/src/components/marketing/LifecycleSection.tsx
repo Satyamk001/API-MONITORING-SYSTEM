@@ -142,20 +142,34 @@ function DiagramNode({
 function ProducerDiagram() {
   return (
     <svg viewBox="0 0 520 170" className="h-full min-h-[160px] w-full" aria-hidden="true">
-      <defs>
-        <path id="producer-flow" d="M130 85H390" />
-      </defs>
-      <line x1="130" y1="85" x2="390" y2="85" stroke="#c8c4be" strokeDasharray="4 6" />
-      <circle cx="260" cy="85" r="7" fill="#e84a2d" />
+      {/* EXPRESS APP → RES.END() → POST /api/hit */}
+      <line x1="130" y1="85" x2="255" y2="85" stroke="#c8c4be" strokeDasharray="4 6" />
+      <line x1="295" y1="85" x2="390" y2="85" stroke="#c8c4be" strokeDasharray="4 6" />
+      {/* setImmediate label */}
+      <text x="260" y="68" textAnchor="middle" className="fill-accent font-mono text-[5px] uppercase tracking-widest">
+        setImmediate()
+      </text>
+      {/* Animated dot: app → res.end */}
       <circle r="4" fill="#e84a2d">
-        <animateMotion dur="1.6s" repeatCount="indefinite" path="M130 85H390" />
+        <animateMotion dur="1.6s" repeatCount="indefinite" path="M130 85H255" />
       </circle>
-      <DiagramNode x={90} y={85} label="REQUEST">
+      {/* Animated dot: res.end → /api/hit */}
+      <circle r="4" fill="#e84a2d">
+        <animateMotion dur="1.4s" repeatCount="indefinite" begin="0.8s" path="M295 85H390" />
+      </circle>
+      {/* res.end() hook indicator */}
+      <g transform="translate(275 85)">
+        <rect x="-14" y="-14" width="28" height="28" fill="#f7f4f0" stroke="#e84a2d" strokeDasharray="3 3" />
+        <text x="0" y="3" textAnchor="middle" className="fill-accent font-mono text-[5px] font-bold">
+          .end()
+        </text>
+      </g>
+      <DiagramNode x={90} y={85} label="EXPRESS APP">
         <foreignObject x="-8" y="-8" width="16" height="16">
           <ProducerIcon className="h-4 w-4" />
         </foreignObject>
       </DiagramNode>
-      <DiagramNode x={430} y={85} label="EVENT">
+      <DiagramNode x={430} y={85} label="POST /api/hit">
         <foreignObject x="-8" y="-8" width="16" height="16">
           <HexagonIcon className="h-4 w-4" />
         </foreignObject>
@@ -167,34 +181,43 @@ function ProducerDiagram() {
 function BrokerDiagram() {
   return (
     <svg viewBox="0 0 520 170" className="h-full min-h-[160px] w-full" aria-hidden="true">
-      <line x1="120" y1="85" x2="230" y2="85" stroke="#c8c4be" strokeDasharray="4 6" />
-      <line x1="305" y1="85" x2="405" y2="85" stroke="#c8c4be" strokeDasharray="4 6" />
+      {/* INGEST_SVC → CIRCUIT_BREAKER → DURABLE_QUEUE, with DLQ branch */}
+      <line x1="120" y1="85" x2="195" y2="85" stroke="#c8c4be" strokeDasharray="4 6" />
+      <line x1="235" y1="85" x2="305" y2="85" stroke="#c8c4be" strokeDasharray="4 6" />
+      <line x1="380" y1="85" x2="405" y2="85" stroke="#c8c4be" strokeDasharray="4 6" />
+      {/* DLQ branch from queue downward */}
+      <path d="M340 105V140" stroke="#c8c4be" strokeDasharray="4 6" />
+      {/* Animated dots */}
       {[0, 1, 2].map((index) => (
         <circle key={index} r="4" fill="#e84a2d">
           <animateMotion
-            dur="1.8s"
+            dur="2.2s"
             repeatCount="indefinite"
-            begin={`${index * 0.35}s`}
-            path="M120 85H260"
+            begin={`${index * 0.4}s`}
+            path="M120 85H305"
           />
         </circle>
       ))}
-      <DiagramNode x={80} y={85} label="BROKER">
+      <DiagramNode x={80} y={85} label="INGEST_SVC">
         <foreignObject x="-8" y="-8" width="16" height="16">
           <HexagonIcon className="h-4 w-4" />
         </foreignObject>
       </DiagramNode>
-      <g transform="translate(265 85)">
+      {/* Circuit Breaker gate */}
+      <g transform="translate(215 85)">
+        <rect x="-14" y="-18" width="28" height="36" fill="#f7f4f0" stroke="#22c55e" strokeWidth="1.5" />
+        <line x1="0" y1="-18" x2="0" y2="18" stroke="#22c55e" strokeWidth="1" />
+        <text x="0" y="32" textAnchor="middle" className="fill-text-muted font-mono text-[5px] uppercase tracking-widest">
+          CIRCUIT BKR
+        </text>
+      </g>
+      {/* Queue stack */}
+      <g transform="translate(340 85)">
         <rect x="-28" y="-28" width="56" height="16" fill="#ffffff" stroke="#c8c4be" />
         <rect x="-28" y="-8" width="56" height="16" fill="#ffffff" stroke="#c8c4be" />
         <rect x="-28" y="12" width="56" height="16" fill="#ffffff" stroke="#c8c4be" />
-        <text
-          x="0"
-          y="44"
-          textAnchor="middle"
-          className="fill-text-muted font-mono text-[5px] uppercase tracking-widest"
-        >
-          QUEUE
+        <text x="0" y="-33" textAnchor="middle" className="fill-accent font-mono text-[5px] uppercase tracking-widest">
+          DURABLE
         </text>
       </g>
       <DiagramNode x={445} y={85} label="CONSUMER">
@@ -202,6 +225,13 @@ function BrokerDiagram() {
           <WorkerIcon className="h-4 w-4" />
         </foreignObject>
       </DiagramNode>
+      {/* DLQ node */}
+      <g transform="translate(340 150)">
+        <rect x="-18" y="-10" width="36" height="20" fill="#f7f4f0" stroke="#c8c4be" strokeDasharray="3 3" />
+        <text x="0" y="4" textAnchor="middle" className="fill-text-muted font-mono text-[5px] uppercase tracking-widest">
+          DLQ
+        </text>
+      </g>
     </svg>
   );
 }
@@ -209,30 +239,44 @@ function BrokerDiagram() {
 function ConsumerDiagram() {
   return (
     <svg viewBox="0 0 520 170" className="h-full min-h-[160px] w-full" aria-hidden="true">
+      {/* QUEUE → WORKER (Zod) → STEP_1: MONGO → STEP_2: POSTGRES (sequential) */}
       <path d="M120 85H245" stroke="#c8c4be" strokeDasharray="4 6" />
-      <path d="M300 85C350 85 350 50 405 50" stroke="#c8c4be" strokeDasharray="4 6" fill="none" />
-      <path d="M300 85C350 85 350 120 405 120" stroke="#c8c4be" strokeDasharray="4 6" fill="none" />
-      <path d="M272 105V136" stroke="#e84a2d" strokeWidth="1.5" />
+      {/* Sequential path: Worker → Mongo (Step 1) */}
+      <path d="M300 75C340 75 340 50 405 50" stroke="#c8c4be" strokeDasharray="4 6" fill="none" />
+      {/* Sequential path: Worker → Postgres (Step 2), slightly delayed */}
+      <path d="M300 95C340 95 340 120 405 120" stroke="#c8c4be" strokeDasharray="4 6" fill="none" />
+      {/* Step labels */}
+      <text x="350" y="42" textAnchor="middle" className="fill-accent font-mono text-[5px] uppercase tracking-widest">
+        STEP_1 RAW
+      </text>
+      <text x="350" y="138" textAnchor="middle" className="fill-accent font-mono text-[5px] uppercase tracking-widest">
+        STEP_2 METRICS
+      </text>
+      {/* Zod validation indicator */}
+      <text x="272" y="115" textAnchor="middle" className="fill-text-muted font-mono text-[5px] uppercase tracking-widest">
+        ZOD
+      </text>
+      {/* Animated dots */}
       <circle r="4" fill="#e84a2d">
         <animateMotion dur="1.7s" repeatCount="indefinite" path="M120 85H245" />
       </circle>
       <circle r="4" fill="#e84a2d">
-        <animateMotion dur="2s" repeatCount="indefinite" path="M300 85C350 85 350 50 405 50" />
+        <animateMotion dur="2s" repeatCount="indefinite" path="M300 75C340 75 340 50 405 50" />
       </circle>
       <circle r="4" fill="#e84a2d">
-        <animateMotion dur="2s" repeatCount="indefinite" begin="0.4s" path="M300 85C350 85 350 120 405 120" />
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.6s" path="M300 95C340 95 340 120 405 120" />
       </circle>
       <DiagramNode x={80} y={85} label="QUEUE">
         <foreignObject x="-8" y="-8" width="16" height="16">
           <QueueIcon className="h-4 w-4" />
         </foreignObject>
       </DiagramNode>
-      <DiagramNode x={272} y={85} label="WORKER">
+      <DiagramNode x={272} y={85} label="">
         <foreignObject x="-8" y="-8" width="16" height="16">
           <WorkerIcon className="h-4 w-4" />
         </foreignObject>
       </DiagramNode>
-      <DiagramNode x={445} y={50} label="MONGO">
+      <DiagramNode x={445} y={50} label="MONGODB">
         <foreignObject x="-8" y="-8" width="16" height="16">
           <DatabaseIcon className="h-4 w-4" />
         </foreignObject>
@@ -249,28 +293,63 @@ function ConsumerDiagram() {
 function DatabaseDiagram() {
   return (
     <svg viewBox="0 0 520 170" className="h-full min-h-[160px] w-full" aria-hidden="true">
-      <path d="M95 85H205" stroke="#c8c4be" strokeDasharray="4 6" />
-      <path d="M315 85H425" stroke="#c8c4be" strokeDasharray="4 6" />
+      {/* MongoDB (RAW + TTL) top row, PostgreSQL (UPSERT) bottom row, → ANALYTICS */}
+      {/* Lines to databases */}
+      <path d="M95 55H165" stroke="#c8c4be" strokeDasharray="4 6" />
+      <path d="M95 115H165" stroke="#c8c4be" strokeDasharray="4 6" />
+      {/* Lines from databases to analytics */}
+      <path d="M340 115H405" stroke="#c8c4be" strokeDasharray="4 6" />
+      {/* Animated dots */}
       <circle r="4" fill="#e84a2d">
-        <animateMotion dur="1.7s" repeatCount="indefinite" path="M95 85H205" />
+        <animateMotion dur="1.7s" repeatCount="indefinite" path="M95 55H165" />
       </circle>
       <circle r="4" fill="#e84a2d">
-        <animateMotion dur="1.7s" repeatCount="indefinite" begin="0.2s" path="M315 85H425" />
+        <animateMotion dur="1.7s" repeatCount="indefinite" begin="0.3s" path="M95 115H165" />
       </circle>
-      <g transform="translate(255 85)">
-        <ellipse cx="-70" cy="-18" rx="34" ry="12" fill="#ffffff" stroke="#c8c4be" />
-        <path d="M-104-18v44c0 6.6 15.2 12 34 12s34-5.4 34-12v-44" fill="#ffffff" stroke="#c8c4be" />
-        <path d="M-104 4c0 6.6 15.2 12 34 12s34-5.4 34-12" fill="none" stroke="#c8c4be" />
-        <text x="-70" y="58" textAnchor="middle" className="fill-text-muted font-mono text-[6px] uppercase tracking-widest">
+      <circle r="4" fill="#22c55e">
+        <animateMotion dur="1.7s" repeatCount="indefinite" begin="0.5s" path="M340 115H405" />
+      </circle>
+      {/* MongoDB cylinder */}
+      <g transform="translate(250 55)">
+        <ellipse cx="0" cy="-14" rx="34" ry="10" fill="#ffffff" stroke="#c8c4be" />
+        <path d="M-34-14v28c0 5.5 15.2 10 34 10s34-4.5 34-10v-28" fill="#ffffff" stroke="#c8c4be" />
+        <path d="M-34 4c0 5.5 15.2 10 34 10s34-4.5 34-10" fill="none" stroke="#c8c4be" />
+        <text x="0" y="40" textAnchor="middle" className="fill-text-muted font-mono text-[6px] uppercase tracking-widest">
           MONGODB
         </text>
-        <ellipse cx="70" cy="-18" rx="34" ry="12" fill="#ffffff" stroke="#c8c4be" />
-        <path d="M36-18v44c0 6.6 15.2 12 34 12s34-5.4 34-12v-44" fill="#ffffff" stroke="#c8c4be" />
-        <path d="M36 4c0 6.6 15.2 12 34 12s34-5.4 34-12" fill="none" stroke="#c8c4be" />
-        <text x="70" y="58" textAnchor="middle" className="fill-text-muted font-mono text-[6px] uppercase tracking-widest">
+        {/* TTL badge */}
+        <rect x="20" y="-30" width="30" height="12" fill="#e84a2d" rx="2" />
+        <text x="35" y="-22" textAnchor="middle" fill="white" fontSize="5" fontFamily="monospace">TTL 30d</text>
+      </g>
+      {/* PostgreSQL cylinder */}
+      <g transform="translate(250 115)">
+        <ellipse cx="0" cy="-14" rx="34" ry="10" fill="#ffffff" stroke="#c8c4be" />
+        <path d="M-34-14v28c0 5.5 15.2 10 34 10s34-4.5 34-10v-28" fill="#ffffff" stroke="#c8c4be" />
+        <path d="M-34 4c0 5.5 15.2 10 34 10s34-4.5 34-10" fill="none" stroke="#c8c4be" />
+        <text x="0" y="40" textAnchor="middle" className="fill-text-muted font-mono text-[6px] uppercase tracking-widest">
           POSTGRESQL
         </text>
+        {/* UPSERT badge */}
+        <rect x="20" y="-30" width="34" height="12" fill="#22c55e" rx="2" />
+        <text x="37" y="-22" textAnchor="middle" fill="white" fontSize="5" fontFamily="monospace">UPSERT</text>
       </g>
+      {/* Input label */}
+      <DiagramNode x={60} y={55} label="RAW DOC">
+        <foreignObject x="-8" y="-8" width="16" height="16">
+          <DatabaseIcon className="h-4 w-4" />
+        </foreignObject>
+      </DiagramNode>
+      <DiagramNode x={60} y={115} label="AGGREGATED">
+        <foreignObject x="-8" y="-8" width="16" height="16">
+          <WorkerIcon className="h-4 w-4" />
+        </foreignObject>
+      </DiagramNode>
+      {/* Analytics API output */}
+      <DiagramNode x={445} y={115} label="ANALYTICS API">
+        <foreignObject x="-8" y="-8" width="16" height="16">
+          <HexagonIcon className="h-4 w-4" />
+        </foreignObject>
+      </DiagramNode>
     </svg>
   );
 }
