@@ -110,7 +110,7 @@ function CodeBlock({ code }: { code: string }) {
   const lines = useMemo(() => code.split('\n'), [code]);
 
   return (
-    <pre className="overflow-x-auto whitespace-pre p-6 font-mono text-sm leading-relaxed text-dark-panel-text">
+    <pre className="overflow-x-auto whitespace-pre p-6 font-mono text-sm leading-relaxed text-dark-panel-text selection:bg-accent selection:text-white">
       <code>
         {lines.map((line, index) => (
           <span key={`${index}-${line}`} className="block">
@@ -124,10 +124,37 @@ function CodeBlock({ code }: { code: string }) {
 
 function IntegrationsSection() {
   const [activeTabId, setActiveTabId] = useState(INTEGRATION_TABS[0].id);
+  const [copied, setCopied] = useState(false);
+  const copyTimeoutRef = useRef<number | null>(null);
   const activeTab = useMemo(
     () => INTEGRATION_TABS.find((tab) => tab.id === activeTabId) ?? INTEGRATION_TABS[0],
     [activeTabId],
   );
+
+  useEffect(() => {
+    setCopied(false);
+  }, [activeTabId]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyCode = async () => {
+    await navigator.clipboard.writeText(activeTab.code);
+    setCopied(true);
+
+    if (copyTimeoutRef.current) {
+      window.clearTimeout(copyTimeoutRef.current);
+    }
+
+    copyTimeoutRef.current = window.setTimeout(() => {
+      setCopied(false);
+    }, 1600);
+  };
 
   return (
     <section id="integrations" className="border-t border-border bg-background px-8 py-24 lg:px-16 xl:px-24">
@@ -238,6 +265,47 @@ function IntegrationsSection() {
         </div>
 
         <div className="flex min-h-[460px] flex-col overflow-hidden border-t border-border bg-dark-panel lg:w-[43%] lg:border-t-0">
+          <div className="flex items-center justify-between gap-4 border-b border-[#2a2a2a] bg-[#1a1a1a] px-5 py-3">
+            <div className="font-mono text-[10px] uppercase tracking-widest text-[#888]">
+              Runtime Sample / {activeTab.label}
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyCode}
+              className="grid h-9 w-9 place-items-center border border-[#333] text-[#888] transition-colors duration-150 hover:border-accent hover:bg-[#202020] hover:text-accent"
+              aria-label={copied ? 'Code copied' : 'Copy code'}
+              title={copied ? 'Copied' : 'Copy code'}
+            >
+              {copied ? (
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              ) : (
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
+                >
+                  <rect x="9" y="9" width="11" height="11" />
+                  <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+                </svg>
+              )}
+            </button>
+          </div>
           <div className="flex-1">
             <AnimatePresence mode="wait">
               <motion.div

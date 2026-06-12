@@ -1,54 +1,98 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Button from '@/components/shared/Button';
 import { NAV_ITEMS } from '@/constants/navigation';
 
 function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState('');
+
+  useEffect(() => {
+    const syncHash = () => setActiveHash(window.location.hash);
+
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
 
   return (
-    <header className="fixed left-0 top-0 z-50 h-14 w-full border-b border-border bg-background">
-      <div className="flex h-full w-full items-center justify-between px-8 lg:px-16 xl:px-24">
+    <header className="fixed left-0 top-0 z-50 h-16 w-full border-b border-border bg-background">
+      <div className="grid h-full w-full grid-cols-[1fr_auto] items-center px-5 sm:px-8 md:grid-cols-[auto_1fr_auto] lg:px-16 xl:px-24">
         <a
           href="/"
-          className="font-display text-xl font-bold uppercase text-text-primary"
+          className="group flex h-full items-center border-r border-border pr-5 sm:pr-8"
           aria-label="APIScope home"
         >
-          APISCOPE<span className="text-accent">.</span>
+          <span className="grid h-8 w-8 place-items-center border border-text-primary bg-text-primary font-display text-lg font-bold uppercase leading-none text-background transition-colors duration-150 group-hover:border-accent group-hover:bg-accent">
+            A
+          </span>
+          <span className="ml-3 flex flex-col leading-none">
+            <span className="font-display text-xl font-bold uppercase tracking-normal text-text-primary">
+              APISCOPE<span className="text-accent">.</span>
+            </span>
+            <span className="mt-1 font-mono text-[9px] uppercase tracking-widest text-text-muted">
+              Event Pipeline
+            </span>
+          </span>
         </a>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary navigation">
+        <nav
+          className="mx-6 hidden h-10 items-center justify-self-center border border-border bg-surface-alt md:flex"
+          aria-label="Primary navigation"
+        >
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="font-mono text-xs uppercase tracking-widest text-text-muted transition-colors duration-150 hover:text-text-primary"
+              className={[
+                'group relative flex h-full items-center border-r border-border px-4 font-mono text-[10px] uppercase tracking-widest transition-colors duration-150 last:border-r-0 lg:px-5',
+                activeHash === item.href
+                  ? 'bg-background text-text-primary'
+                  : 'text-text-muted hover:bg-background hover:text-text-primary',
+              ].join(' ')}
             >
+              <span
+                className={[
+                  'mr-2 h-1.5 w-1.5 bg-border-strong transition-colors duration-150',
+                  activeHash === item.href ? 'bg-accent' : 'group-hover:bg-accent',
+                ].join(' ')}
+                aria-hidden="true"
+              />
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden h-full items-center border-l border-border pl-5 md:flex lg:pl-8">
+          <div className="mr-5 hidden flex-col items-end leading-none xl:flex">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
+              System
+            </span>
+            <span className="mt-1 flex items-center font-mono text-[10px] uppercase tracking-widest text-text-primary">
+              <span className="mr-2 h-1.5 w-1.5 bg-accent" aria-hidden="true" />
+              Live
+            </span>
+          </div>
           <Button variant="ghost" size="sm">
             Login
           </Button>
-          <Button variant="primary" size="sm">
+          <Button variant="primary" size="sm" className="ml-4">
             Request Access
           </Button>
         </div>
 
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center md:hidden"
+          className="flex h-10 w-10 items-center justify-center justify-self-end border border-border bg-surface-alt transition-colors duration-150 hover:border-text-primary md:hidden"
           aria-label="Toggle menu"
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((open) => !open)}
         >
           <span className="flex w-[18px] flex-col gap-1.5">
-            <span className="h-px w-full bg-text-primary" />
-            <span className="h-px w-full bg-text-primary" />
-            <span className="h-px w-full bg-text-primary" />
+            <span className="h-px w-full bg-text-primary transition-colors duration-150" />
+            <span className="h-px w-full bg-accent transition-colors duration-150" />
+            <span className="h-px w-full bg-text-primary transition-colors duration-150" />
           </span>
         </button>
       </div>
@@ -60,24 +104,59 @@ function Navbar() {
             animate={{ height: 'auto' }}
             exit={{ height: 0 }}
             transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="overflow-hidden border-b border-border bg-surface md:hidden"
+            className="overflow-hidden border-b border-border bg-background md:hidden"
           >
-            <nav className="flex flex-col gap-5 px-8 py-6" aria-label="Mobile navigation">
+            <nav className="px-5 py-5 sm:px-8" aria-label="Mobile navigation">
+              <div className="mb-4 grid grid-cols-2 border border-border bg-surface-alt">
+                <div className="border-r border-border p-4">
+                  <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
+                    System
+                  </p>
+                  <p className="mt-2 flex items-center font-mono text-[10px] uppercase tracking-widest text-text-primary">
+                    <span className="mr-2 h-1.5 w-1.5 bg-accent" aria-hidden="true" />
+                    Live
+                  </p>
+                </div>
+                <div className="p-4">
+                  <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
+                    Mode
+                  </p>
+                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-text-primary">
+                    Monitor
+                  </p>
+                </div>
+              </div>
+
+              <div className="border border-border bg-surface">
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
-                  className="font-mono text-xs uppercase tracking-widest text-text-muted transition-colors duration-150 hover:text-text-primary"
+                  className={[
+                    'group flex items-center border-b border-border px-4 py-4 font-mono text-xs uppercase tracking-widest transition-colors duration-150 last:border-b-0',
+                    activeHash === item.href
+                      ? 'bg-surface-alt text-text-primary'
+                      : 'text-text-muted hover:bg-surface-alt hover:text-text-primary',
+                  ].join(' ')}
                   onClick={() => setMobileOpen(false)}
                 >
+                  <span
+                    className={[
+                      'mr-3 h-1.5 w-1.5 bg-border-strong transition-colors duration-150',
+                      activeHash === item.href ? 'bg-accent' : 'group-hover:bg-accent',
+                    ].join(' ')}
+                    aria-hidden="true"
+                  />
                   {item.label}
                 </a>
               ))}
-              <div className="flex flex-col items-start gap-4 border-t border-border pt-5">
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-3">
                 <Button variant="ghost" size="sm">
                   Login
                 </Button>
-                <Button variant="primary" size="sm">
+                <Button variant="primary" size="sm" className="w-full">
                   Request Access
                 </Button>
               </div>
