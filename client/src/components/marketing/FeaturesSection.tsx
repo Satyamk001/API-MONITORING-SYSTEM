@@ -123,7 +123,7 @@ function FeaturesSection() {
           <SectionLabel number="02" text="CORE FEATURES" />
         </RevealWrapper>
 
-        <div className="font-display text-5xl font-extrabold uppercase leading-none lg:text-6xl xl:text-7xl">
+        <div className="font-display text-5xl font-extrabold uppercase leading-[0.7] lg:text-6xl xl:text-7xl">
           <RevealWrapper delay={0.05}>
             <h2 className="text-text-primary">Everything</h2>
           </RevealWrapper>

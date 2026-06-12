@@ -300,7 +300,7 @@ function LifecycleSection() {
         <div className="px-8 py-24 lg:px-16 xl:px-24">
           <SectionLabel number="03" text="DATA LIFECYCLE" />
 
-          <div className="mb-12 font-display text-5xl font-extrabold uppercase leading-none lg:text-6xl">
+          <div className="mb-12 font-display text-5xl font-extrabold uppercase leading-[0.7] lg:text-6xl">
             <h2 className="text-text-primary">Real-Time</h2>
             <div className="text-text-secondary">Event</div>
             <div className="text-text-secondary">

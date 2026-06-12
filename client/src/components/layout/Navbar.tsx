@@ -8,7 +8,7 @@ function Navbar() {
 
   return (
     <header className="fixed left-0 top-0 z-50 h-14 w-full border-b border-border bg-background">
-      <div className="mx-auto flex h-full max-w-screen-xl items-center justify-between px-8">
+      <div className="flex h-full w-full items-center justify-between px-8 lg:px-16 xl:px-24">
         <a
           href="/"
           className="font-display text-xl font-bold uppercase text-text-primary"

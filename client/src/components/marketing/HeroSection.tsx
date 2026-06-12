@@ -20,7 +20,7 @@ function HeroSection() {
           <SectionLabel number="01" text="API MONITORING" />
         </RevealWrapper>
 
-        <div className="font-display text-7xl font-extrabold uppercase leading-none text-text-primary lg:text-8xl xl:text-9xl">
+        <div className="font-display text-7xl font-extrabold uppercase leading-[0.7] text-text-primary lg:text-8xl xl:text-9xl">
           <RevealWrapper delay={0.05}>
             <h1>Monitor</h1>
           </RevealWrapper>

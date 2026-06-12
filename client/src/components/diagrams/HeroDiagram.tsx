@@ -64,7 +64,7 @@ function NodeIcon({ name }: { name: IconName }) {
 
 function HeroDiagram() {
   return (
-    <div className="relative aspect-[4/3] w-full max-w-[480px] overflow-hidden bg-white p-6 shadow-sm border border-gray-100">
+    <div className="relative aspect-[4/3] w-full max-w-[480px] overflow-hidden rounded-md border border-gray-100 bg-white p-6 shadow-sm">
       {/* Background Grid */}
       <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
@@ -81,17 +81,18 @@ function HeroDiagram() {
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        {/* Solid active pipeline from bottom left */}
+        {/* Radar Sweep Pipeline (Solid orange rotating line) */}
         <motion.line
-          x1="0"
-          y1="100"
+          x1="50"
+          y1="50"
           x2="50"
-          y2="50"
+          y2="-50"
           stroke="#e84a2d"
-          strokeWidth="1"
-          initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 1.5, ease: 'easeOut', repeat: Infinity, repeatDelay: 0.5 }}
+          strokeWidth="1.5"
+          initial={{ rotate: 0 }}
+          animate={{ rotate: 360 }}
+          transition={{ duration: 6, ease: 'linear', repeat: Infinity }}
+          style={{ originX: 0.5, originY: 1 }}
         />
 
         {/* Static Dashed Tracks */}
@@ -127,8 +128,8 @@ function HeroDiagram() {
       <div className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-[#e84a2d] bg-black shadow-[0_0_35px_12px_rgba(232,74,45,0.4)]">
         <div className="h-2 w-2 rounded-full bg-[#e84a2d]" />
 
-        {/* Expanding Rings */}
-        <svg className="absolute inset-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 96 96">
+        {/* Expanding Sonar Rings */}
+        <svg className="absolute inset-1/2 pointer-events-none h-24 w-24 -translate-x-1/2 -translate-y-1/2" viewBox="0 0 96 96">
           <motion.circle
             cx="48"
             cy="48"
