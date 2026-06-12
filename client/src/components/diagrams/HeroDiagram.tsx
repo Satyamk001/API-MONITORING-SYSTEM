@@ -1,32 +1,72 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 type IconName = 'zap' | 'queue' | 'cpu' | 'database';
 
-interface DiagramNode {
-  label: string;
-  sublabel: string;
+interface PipelineStage {
+  number: string;
+  role: string;
+  title: string;
+  detail: string;
+  metric: string;
   icon: IconName;
   x: number;
   y: number;
 }
 
-const nodes: DiagramNode[] = [
-  { label: 'INGEST', sublabel: 'Express API', icon: 'zap', x: 15, y: 25 },
-  { label: 'RABBITMQ', sublabel: 'Durable Queue', icon: 'queue', x: 50, y: 25 },
-  { label: 'CONSUMER', sublabel: 'Event Worker', icon: 'cpu', x: 50, y: 75 },
-  { label: 'DATABASES', sublabel: 'Mongo + PG', icon: 'database', x: 85, y: 75 },
+const stages: PipelineStage[] = [
+  {
+    number: '01',
+    role: 'INGEST',
+    title: 'Express API',
+    detail: 'Non-blocking dispatch',
+    metric: '< 2MS OVERHEAD',
+    icon: 'zap',
+    x: 25,
+    y: 31,
+  },
+  {
+    number: '02',
+    role: 'BROKER',
+    title: 'RabbitMQ',
+    detail: 'Confirm channel',
+    metric: 'CB: CLOSED',
+    icon: 'queue',
+    x: 75,
+    y: 31,
+  },
+  {
+    number: '03',
+    role: 'WORKER',
+    title: 'Event Consumer',
+    detail: 'Zod validated',
+    metric: 'PREFETCH: 10',
+    icon: 'cpu',
+    x: 75,
+    y: 65,
+  },
+  {
+    number: '04',
+    role: 'STORAGE',
+    title: 'Mongo + PG',
+    detail: 'Raw + aggregated',
+    metric: 'TTL: 30 DAYS',
+    icon: 'database',
+    x: 25,
+    y: 65,
+  },
 ];
 
 function NodeIcon({ name }: { name: IconName }) {
   const common = {
-    width: 28,
-    height: 28,
+    width: 20,
+    height: 20,
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
     strokeWidth: 1.5,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
   };
 
   if (name === 'zap') {
@@ -40,9 +80,7 @@ function NodeIcon({ name }: { name: IconName }) {
   if (name === 'queue') {
     return (
       <svg {...common}>
-        <path d="M6 6h12v4H6z" />
-        <path d="M6 14h12v4H6z" />
-        <path d="M9 10v4M15 10v4" />
+        <path d="M6 6h12v4H6zM6 14h12v4H6zM9 10v4M15 10v4" />
       </svg>
     );
   }
@@ -59,160 +97,177 @@ function NodeIcon({ name }: { name: IconName }) {
   return (
     <svg {...common}>
       <ellipse cx="12" cy="5" rx="8" ry="3" />
-      <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
-      <path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+      <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
     </svg>
   );
 }
 
-function HeroDiagram() {
-  return (
-    <div className="relative aspect-[4/3] w-full max-w-[660px] overflow-hidden rounded-md border border-gray-300 p-6">
-      {/* Background Grid */}
-      <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <defs>
-          <pattern id="hero-grid" width="30" height="30" patternUnits="userSpaceOnUse">
-            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#f0f0f0" strokeWidth="1" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#hero-grid)" />
-      </svg>
+function FlowPacket({ delay, reduceMotion }: { delay: number; reduceMotion: boolean }) {
+  if (reduceMotion) {
+    return <circle cx="50" cy="31" r="0.9" className="fill-accent" />;
+  }
 
-      {/* Pipeline Flow Lines & Animated Packets */}
+  return (
+    <motion.circle
+      r="0.9"
+      className="fill-accent"
+      initial={{ cx: 25, cy: 31, opacity: 0 }}
+      animate={{
+        cx: [25, 75, 75, 25],
+        cy: [31, 31, 65, 65],
+        opacity: [0, 1, 1, 0],
+      }}
+      transition={{
+        duration: 5,
+        delay,
+        repeat: Infinity,
+        ease: 'linear',
+        times: [0, 0.4, 0.65, 1],
+      }}
+    />
+  );
+}
+
+function HeroDiagram() {
+  const reduceMotion = useReducedMotion() ?? false;
+
+  return (
+    <figure className="pointer-events-none relative aspect-[4/3] min-w-0 w-full max-w-[660px] overflow-hidden border border-border-strong bg-surface-alt">
+      <figcaption className="sr-only">
+        Live APIScope event pipeline from API ingestion through RabbitMQ and event processing to
+        MongoDB and PostgreSQL storage.
+      </figcaption>
+
+      <div className="absolute inset-x-0 top-0 flex h-[12%] min-w-0 items-center justify-between gap-2 border-b border-border bg-surface px-2.5 lg:px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <motion.span
+            className="h-1.5 w-1.5 bg-accent"
+            animate={reduceMotion ? undefined : { opacity: [1, 0.35, 1] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <span className="truncate font-mono text-[8px] uppercase tracking-[0.14em] text-text-primary lg:text-[9px] lg:tracking-[0.18em]">
+            Live Event Pipeline
+          </span>
+        </div>
+        <span className="shrink-0 font-mono text-[7px] uppercase tracking-wide text-accent lg:text-[8px] lg:tracking-widest">
+          System: Operational
+        </span>
+      </div>
+
       <svg
         className="absolute inset-0 h-full w-full"
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        {/* Dashed pipeline tracks between nodes */}
-        {nodes.slice(0, -1).map((node, i) => {
-          const next = nodes[i + 1];
-          return (
-            <line
-              key={`track-${node.label}`}
-              x1={node.x}
-              y1={node.y}
-              x2={next.x}
-              y2={next.y}
-              stroke="#d4d4d8"
-              strokeWidth="0.4"
-              strokeDasharray="1.5 2"
+        <defs>
+          <pattern id="hero-console-grid" width="5" height="5" patternUnits="userSpaceOnUse">
+            <path
+              d="M 5 0 L 0 0 0 5"
+              fill="none"
+              className="stroke-border"
+              strokeWidth="0.12"
             />
-          );
-        })}
+          </pattern>
+        </defs>
+        <rect x="0" y="12" width="100" height="76" fill="url(#hero-console-grid)" />
 
-        {/* Circuit Breaker gate icon between INGEST and RABBITMQ */}
-        <g transform="translate(32.5 22)">
-          <rect x="-2" y="-2" width="4" height="6" fill="none" stroke="#e84a2d" strokeWidth="0.3" rx="0.5" />
-          <line x1="0" y1="-2" x2="0" y2="4" stroke="#22c55e" strokeWidth="0.4" />
-        </g>
-        <text
-          x="32.5"
-          y="31"
-          textAnchor="middle"
-          fill="#a1a1aa"
-          fontSize="2"
-          fontFamily="monospace"
-          letterSpacing="0.1"
-        >
-          CB
-        </text>
+        <path
+          d="M25 31 H75 V65 H25"
+          fill="none"
+          className="stroke-border-strong"
+          strokeWidth="0.35"
+          strokeDasharray="1.2 1.2"
+          vectorEffect="non-scaling-stroke"
+        />
 
-        {/* Animated data packets flowing left to right */}
-        {nodes.slice(0, -1).map((node, i) => {
-          const next = nodes[i + 1];
-          return (
-            <g key={`packet-${node.label}`}>
-              {/* Glow */}
-              <circle r="2.5" fill="#e84a2d" fillOpacity="0.25">
-                <animateMotion
-                  dur={`${1.8 + i * 0.3}s`}
-                  repeatCount="indefinite"
-                  begin={`${i * 0.5}s`}
-                  path={`M ${node.x} ${node.y} L ${next.x} ${next.y}`}
-                />
-              </circle>
-              {/* Core dot */}
-              <circle r="0.8" fill="#e84a2d">
-                <animateMotion
-                  dur={`${1.8 + i * 0.3}s`}
-                  repeatCount="indefinite"
-                  begin={`${i * 0.5}s`}
-                  path={`M ${node.x} ${node.y} L ${next.x} ${next.y}`}
-                />
-              </circle>
-            </g>
-          );
-        })}
+        <path d="m48 29 2 2-2 2" fill="none" className="stroke-accent" strokeWidth="0.4" />
+        <path d="m73 46 2 2-2 2" fill="none" className="stroke-accent" strokeWidth="0.4" />
+        <path d="m52 63-2 2 2 2" fill="none" className="stroke-accent" strokeWidth="0.4" />
+
+        <FlowPacket delay={0} reduceMotion={reduceMotion} />
+        <FlowPacket delay={2.5} reduceMotion={reduceMotion} />
       </svg>
 
-      {/* Entry Point Sonar Rings on INGEST node */}
-      <div
-        className="absolute flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
-        style={{ left: `${nodes[0].x}%`, top: `${nodes[0].y}%` }}
-      >
-        <svg className="pointer-events-none absolute h-20 w-20 -translate-x-0 -translate-y-0" viewBox="0 0 80 80">
-          <motion.circle
-            cx="40"
-            cy="40"
-            r="14"
-            fill="none"
-            stroke="#e84a2d"
-            strokeWidth="0.5"
-            initial={{ scale: 1, opacity: 0.6 }}
-            animate={{ scale: 2.2, opacity: 0 }}
-            transition={{ duration: 2.5, repeat: Infinity, ease: 'easeOut' }}
-          />
-          <motion.circle
-            cx="40"
-            cy="40"
-            r="14"
-            fill="none"
-            stroke="#e84a2d"
-            strokeWidth="0.5"
-            initial={{ scale: 1, opacity: 0.6 }}
-            animate={{ scale: 2.2, opacity: 0 }}
-            transition={{ duration: 2.5, repeat: Infinity, delay: 1.25, ease: 'easeOut' }}
-          />
-        </svg>
-      </div>
-
-      {/* Pipeline Nodes */}
-      {nodes.map((node, index) => (
+      {stages.map((stage, index) => (
         <motion.div
-          key={node.label}
-          className="absolute cursor-pointer flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2"
-          style={{ left: `${node.x}%`, top: `${node.y}%` }}
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: index * 0.2, ease: 'easeOut' }}
-          whileHover={{ scale: 1.1, transition: { duration: 0.2, delay: 0 } }}
+          key={stage.role}
+          className="absolute w-[36%] -translate-x-1/2 -translate-y-1/2 border border-border-strong bg-surface lg:w-[38%]"
+          style={{ left: `${stage.x}%`, top: `${stage.y}%` }}
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.35, delay: index * 0.1, ease: 'easeOut' }}
         >
-          <div
-            className={[
-              'flex h-14 w-14 items-center justify-center border shadow-sm',
-              index === 0
-                ? 'border-[#e84a2d] bg-black text-white'
-                : 'border-gray-200 bg-white text-gray-600',
-            ].join(' ')}
-          >
-            <NodeIcon name={node.icon} />
+          <div className="flex min-w-0 items-center justify-between gap-1 border-b border-border px-1.5 py-1.5 lg:px-2.5">
+            <span className="truncate font-mono text-[6px] uppercase tracking-wide text-text-muted lg:text-[7px] lg:tracking-widest">
+              {stage.number} // {stage.role}
+            </span>
+            <span className="h-1 w-1 shrink-0 bg-accent" />
           </div>
-          <span className="font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-gray-500">
-            {node.label}
-          </span>
-          <span className="font-mono text-[7px] uppercase tracking-wider text-gray-400">
-            {node.sublabel}
-          </span>
+
+          <div className="flex min-w-0 items-center gap-1.5 px-1.5 py-2 lg:gap-2.5 lg:px-2.5">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-border text-accent lg:h-8 lg:w-8">
+              <NodeIcon name={stage.icon} />
+            </div>
+            <div className="min-w-0">
+              <div className="truncate font-display text-sm font-bold uppercase leading-none text-text-primary">
+                {stage.title}
+              </div>
+              <div className="mt-1 truncate font-mono text-[7px] uppercase tracking-wide text-text-muted">
+                {stage.detail}
+              </div>
+            </div>
+          </div>
+
+          <div className="truncate border-t border-border bg-background px-1.5 py-1 font-mono text-[6px] uppercase tracking-wide text-text-secondary lg:px-2.5 lg:text-[7px] lg:tracking-widest">
+            {stage.metric}
+          </div>
         </motion.div>
       ))}
 
-      {/* Pipeline direction label */}
-      <div className="absolute bottom-3 right-4 font-mono text-[8px] uppercase tracking-widest text-gray-400">
-        DATA FLOW →
+      <div className="absolute inset-x-0 bottom-0 grid h-[12%] min-w-0 grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)] border-t border-border bg-dark-panel">
+        <div className="flex min-w-0 items-center border-r border-[#2a2a2a] px-1.5 lg:px-3">
+          <div className="min-w-0">
+            <span className="block font-mono text-[6px] uppercase tracking-widest text-[#666]">
+              Latest Event
+            </span>
+            <span className="block truncate font-mono text-[7px] uppercase tracking-wide text-dark-panel-text lg:text-[8px]">
+              POST /api/hit
+            </span>
+          </div>
+        </div>
+        <div className="flex min-w-0 items-center border-r border-[#2a2a2a] px-1.5 lg:px-3">
+          <div className="min-w-0">
+            <span className="block font-mono text-[6px] uppercase tracking-widest text-[#666]">
+              Service
+            </span>
+            <span className="block truncate font-mono text-[7px] uppercase text-dark-panel-text lg:text-[8px]">
+              Gateway
+            </span>
+          </div>
+        </div>
+        <div className="flex min-w-0 items-center border-r border-[#2a2a2a] px-1.5 lg:px-3">
+          <div className="min-w-0">
+            <span className="block font-mono text-[6px] uppercase tracking-widest text-[#666]">
+              Status
+            </span>
+            <span className="block truncate font-mono text-[7px] text-accent lg:text-[8px]">
+              202
+            </span>
+          </div>
+        </div>
+        <div className="flex min-w-0 items-center px-1.5 lg:px-3">
+          <div className="min-w-0">
+            <span className="block font-mono text-[6px] uppercase tracking-widest text-[#666]">
+              Latency
+            </span>
+            <span className="block truncate font-mono text-[7px] text-dark-panel-text lg:text-[8px]">
+              84MS
+            </span>
+          </div>
+        </div>
       </div>
-    </div>
+    </figure>
   );
 }
 

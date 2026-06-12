@@ -4,10 +4,12 @@ export interface NavItem {
 }
 
 export interface FeatureCard {
-  icon: string;
-  title: string;
-  description: string;
-  tags: string[];
+  id: string;
+  number: string;
+  role: string;
+  shortLabel: string;
+  status: string;
+  metricType: 'capture' | 'producer' | 'queue' | 'consumer' | 'storage' | 'analytics';
 }
 
 export interface PricingTier {

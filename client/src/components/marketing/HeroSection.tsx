@@ -135,7 +135,7 @@ function HeroSection() {
       </div>
 
       {/* 3. Diagram Layer: Needs z-10 */}
-      <div className="pointer-events-auto hidden w-[48%] items-center justify-end border-l border-border  md:flex">
+      <div className="pointer-events-auto hidden min-w-0 w-[48%] items-center justify-end border-l border-border md:flex">
         <HeroDiagram />
       </div>
     </section>

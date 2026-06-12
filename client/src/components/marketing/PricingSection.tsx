@@ -16,6 +16,12 @@ function getDisplayPrice(tier: PricingTier, billing: BillingCycle) {
   return billing === 'annual' ? Math.round(tier.price * 0.8) : tier.price;
 }
 
+function formatIndianPrice(price: number) {
+  return new Intl.NumberFormat('en-IN', {
+    maximumFractionDigits: 0,
+  }).format(price);
+}
+
 function BillingToggle({
   billing,
   onChange,
@@ -60,8 +66,8 @@ function PriceDisplay({ tier, billing }: { tier: PricingTier; billing: BillingCy
   if (typeof displayPrice === 'number') {
     return (
       <div className="font-display text-6xl font-extrabold uppercase leading-none">
-        <span>$</span>
-        <span>{displayPrice}</span>
+        <span>₹</span>
+        <span>{formatIndianPrice(displayPrice)}</span>
         <span className="ml-2 align-middle font-mono text-xs uppercase tracking-widest">/MO</span>
       </div>
     );
@@ -84,14 +90,19 @@ function PricingCard({
   billing: BillingCycle;
 }) {
   const highlighted = Boolean(tier.highlighted);
-  const bottomNote = tier.name === 'Enterprise' ? 'Contact sales team' : 'No credit card required';
+  const bottomNote =
+    tier.name === 'Scale'
+      ? 'Volume pricing in INR'
+      : tier.name === 'Growth'
+        ? 'No credit card required'
+        : 'Free while within plan limits';
 
   return (
     <RevealWrapper delay={index * 0.08} direction="up" className="h-full">
       <article
         className={[
-          'relative flex h-full min-h-[620px] flex-col border-b border-r border-border bg-surface',
-          highlighted ? 'z-10 md:shadow-card-hover' : '',
+          'relative flex h-full flex-col border-b border-r border-border bg-surface',
+          highlighted ? 'z-10' : '',
         ].join(' ')}
       >
         {highlighted ? (
@@ -192,7 +203,7 @@ function PricingSection() {
           </span>
         </h2>
         <p className="mt-4 text-sm text-text-muted">
-          Start free. Upgrade as your infrastructure grows.
+          Transparent INR pricing for every stage of your API monitoring journey.
         </p>
         <BillingToggle billing={billing} onChange={setBilling} />
       </div>

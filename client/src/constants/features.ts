@@ -2,45 +2,51 @@ import type { FeatureCard } from '@/types';
 
 export const FEATURES: FeatureCard[] = [
   {
-    icon: 'activity',
-    title: 'Live Traffic Tracking',
-    description:
-      'Capture serviceName, endpoint, method, statusCode, latencyMs, clientId, ip, and userAgent for every API hit through validated ingest events.',
-    tags: ['LIVE DATA', 'ZOD VALIDATED'],
+    id: 'capture',
+    number: '01',
+    role: 'CAPTURE',
+    shortLabel: 'API HIT',
+    status: 'CAPTURED',
+    metricType: 'capture',
   },
   {
-    icon: 'layers',
-    title: 'Queue Processing',
-    description:
-      'Move ingestion off the request path with a durable RabbitMQ queue, confirm-channel publishing, Dead Letter Queue routing, and Circuit Breaker protection (CLOSED → OPEN → HALF_OPEN).',
-    tags: ['RABBITMQ', 'CIRCUIT BREAKER'],
+    id: 'producer',
+    number: '02',
+    role: 'PRODUCER',
+    shortLabel: 'INGEST SVC',
+    status: 'PUBLISHED',
+    metricType: 'producer',
   },
   {
-    icon: 'database',
-    title: 'Multi-DB Storage',
-    description:
-      'Raw event documents persist in MongoDB with compound indexes and a 30-day TTL. Aggregated time-bucketed metrics upsert into PostgreSQL via atomic ON CONFLICT DO UPDATE.',
-    tags: ['MONGO RAW', 'PG METRICS'],
+    id: 'queue',
+    number: '03',
+    role: 'QUEUE',
+    shortLabel: 'RABBITMQ',
+    status: 'QUEUED',
+    metricType: 'queue',
   },
   {
-    icon: 'shield',
-    title: 'JWT Auth & API Keys',
-    description:
-      'User sessions use signed JWT tokens. Monitored applications authenticate via x-api-key header with canIngest permission checks and client active-status verification.',
-    tags: ['X-API-KEY', 'JWT'],
+    id: 'consumer',
+    number: '04',
+    role: 'CONSUMER',
+    shortLabel: 'EVENT WORKER',
+    status: 'VALIDATED',
+    metricType: 'consumer',
   },
   {
-    icon: 'bar-chart-2',
-    title: 'Analytics Engine',
-    description:
-      'Hourly time-bucket aggregation with weighted average latency recalculation, LEAST/GREATEST for min/max tracking, and per-endpoint error rate computation on every upsert.',
-    tags: ['TIME BUCKETS', 'UPSERT'],
+    id: 'storage',
+    number: '05',
+    role: 'STORAGE',
+    shortLabel: 'MONGO + PG',
+    status: 'STORED',
+    metricType: 'storage',
   },
   {
-    icon: 'code-2',
-    title: 'SDK Integration',
-    description:
-      'Express middleware monkey-patches res.end() to measure response time and dispatches telemetry via setImmediate() — zero blocking, silent failure mode, works with any HTTP framework.',
-    tags: ['RES.END HOOK', 'ANY LANG'],
+    id: 'analytics',
+    number: '06',
+    role: 'ANALYTICS',
+    shortLabel: 'METRICS API',
+    status: 'AGGREGATED',
+    metricType: 'analytics',
   },
 ];

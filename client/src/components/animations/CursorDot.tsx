@@ -43,7 +43,7 @@ function CursorDot() {
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[9999] h-8 w-8 rounded-full bg-accent-blue bg-transparent border border-accent-blue"
+      className="pointer-events-none fixed left-0 top-0 z-[9999] h-8 w-8 rounded-full bg-white mix-blend-difference"
       style={{ x: springX, y: springY, opacity: visible ? 1 : 0 }}
     />
   );
