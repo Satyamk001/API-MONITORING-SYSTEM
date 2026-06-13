@@ -1,214 +1,693 @@
-# Backend Interview Questions: API Monitoring System
+# Backend Interview Q&A: API Monitoring System
 
-This document contains 50 interview questions based entirely on the backend architecture of this API Monitoring System. The questions range from beginner to advanced and include follow-up questions to test deeper understanding.
+Use this file as an interview preparation guide. Each topic starts with a simple answer you can say first, then moves into deeper follow-ups that interviewers commonly ask.
 
-## 🟢 Beginner Level (Concepts, Stack & Structure)
+The goal is not to memorize every line. The goal is to understand the system well enough to explain it clearly, defend design choices, and discuss improvements honestly.
 
-**Q1. What is the primary responsibility of the `Ingest Service` in this architecture?**
-*Answer:* It acts as the entry point for incoming telemetry data (API logs/hits) from client applications. Its sole job is to receive the payload quickly, validate it, and push it to a message queue (RabbitMQ), returning a 200 OK as fast as possible.
-*Follow-up:* Why don't we just save the incoming request directly to the database in the Ingest Service?
+## 1. System Overview
 
-**Q2. What is the role of the `demo/monitoring.js` file?**
-*Answer:* It behaves as a client-side SDK or middleware. It intercepts HTTP responses in the client application, captures metrics like path, status code, and response time, and asynchronously sends this data to our backend's Ingest Service.
-*Follow-up:* How do you ensure this middleware doesn't crash the client's app if our backend goes down?
+### Beginner question: What does this backend do?
 
-**Q3. Name the core technologies used in this backend stack.**
-*Answer:* Node.js with Express for the web framework, MongoDB (Mongoose) and PostgreSQL (pg) for databases, RabbitMQ (amqplib) for message queuing, and Winston for logging.
-*Follow-up:* What factors would make you choose PostgreSQL over MongoDB for a specific feature in this system?
+**Say this first:**
 
-**Q4. What is the purpose of the `Analytics Service`?**
-*Answer:* It reads aggregated data from the databases to compute metrics like average API latency, hit counts, and HTTP status distributions, then serves them via REST APIs to the frontend React Dashboard.
-*Follow-up:* How can we avoid running heavy database queries every time the dashboard is refreshed?
+This backend is an API monitoring system. Client applications send API hit data to our ingest endpoint. The backend validates the API key, queues the event in RabbitMQ, processes it asynchronously, stores raw events in MongoDB, stores aggregated metrics in PostgreSQL, and exposes analytics APIs for dashboards.
 
-**Q5. Explain the folder structure: `routes` -> `controller` -> `service` -> `repository`.**
-*Answer:* It's a layered architecture. `Routes` define endpoints and map to `Controllers`. `Controllers` handle HTTP requests (req/res) and pass data to `Services`. `Services` contain the core business logic. `Repositories` handle all database interactions.
-*Follow-up:* If you needed to change the database from MongoDB to Postgres, which layer(s) would you need to modify?
+**How it works in this project:**
 
-**Q6. What is the purpose of `docker-compose.yml` in the `server/` directory?**
-*Answer:* It defines and runs multi-container Docker applications. In our case, it quickly spins up the required infrastructure services like PostgreSQL, MongoDB, and RabbitMQ without requiring manual local installation.
-*Follow-up:* What is the difference between building an image with a `Dockerfile` and running a service via `docker-compose`?
+- `server/src/server.js` starts the Express API server.
+- `POST /api/hit` receives API hit data.
+- RabbitMQ decouples ingestion from processing.
+- `server/src/services/processor/consumer.js` consumes queued events.
+- MongoDB stores raw hit records in `api_hits`.
+- PostgreSQL stores summarized rows in `endpoint_metrics`.
+- `GET /api/analytics/stats` and `GET /api/analytics/dashboard` return analytics.
 
-**Q7. How does the frontend Dashboard authenticate with the backend?**
-*Answer:* Through the `Auth Service`, which handles login and registration. It issues a JSON Web Token (JWT) that the frontend stores and sends in the `Authorization` header on subsequent requests.
-*Follow-up:* Where should the frontend securely store this JWT to minimize XSS risks?
+### Follow-up: Why is the system split into ingest, processor, and analytics?
 
-**Q8. What is `bcryptjs` used for in the `Auth Service`?**
-*Answer:* It is used to securely hash user passwords before storing them in the database, and to compare the hash when a user attempts to log in.
-*Follow-up:* Why do we use hashing instead of encryption for passwords?
+**Strong answer:**
 
-**Q9. What are Environment Variables (`.env`), and why are they used?**
-*Answer:* They store configuration values (like database URIs, JWT secrets, and port numbers) external to the codebase. This keeps secrets secure and allows the application to run in different environments (dev/prod) without code changes.
-*Follow-up:* How does `dotenv` make these variables available in a Node.js application?
+It separates responsibilities. Ingest should be fast and only validate plus queue the event. Processor can do slower database writes in the background. Analytics reads already aggregated metrics instead of scanning all raw logs every time the dashboard loads. This makes the system easier to scale because ingestion traffic and analytics reads have different performance needs.
 
-**Q10. Why is `zod` included in the dependencies?**
-*Answer:* Zod is a schema declaration and validation library. It is used to validate incoming API request bodies (like user registration details, or raw ingested logs) to ensure they have the exact correct data types before processing.
-*Follow-up:* How is schema validation in Zod different from Mongoose schema validation?
+### Follow-up: What is the most important data flow?
 
-**Q11. What is the `Client Service` responsible for?**
-*Answer:* It manages the applications or "clients" being monitored. It handles generating, storing, and rotating API keys that client applications use to authenticate their telemetry logs sent to the backend.
-*Follow-up:* How would you handle a situation where an API key is compromised?
+**Strong answer:**
 
-**Q12. How does `nodemon` assist in backend development?**
-*Answer:* It's a development utility that monitors the source code for changes and automatically restarts the Node.js server, saving developers from manually stopping and starting the server after every file save.
-*Follow-up:* Would you use `nodemon` in a production environment? Why or why not?
+The main flow is:
 
-**Q13. What is the purpose of `express-rate-limit`?**
-*Answer:* It acts as a middleware to limit the number of repeated requests from the same IP address within a specific timeframe, protecting the ingest endpoints from spam and DDoS attacks.
-*Follow-up:* Where should the rate limiter store its state if we scale the Node server to multiple instances?
+```text
+Client app -> POST /api/hit -> validate API key -> RabbitMQ
+RabbitMQ -> consumer -> MongoDB raw hit -> PostgreSQL metrics
+Dashboard -> analytics API -> PostgreSQL metrics
+```
 
-**Q14. Explain what `helmet` does in an Express application.**
-*Answer:* Helmet helps secure Express apps by setting various HTTP headers (like `X-Frame-Options`, `Content-Security-Policy`, etc.) to mitigate common web vulnerabilities.
-*Follow-up:* Give an example of an attack that Helmet helps prevent.
+### Advanced discussion: Is this a microservice architecture?
 
-**Q15. Why do we group services into domain folders (auth, analytics, ingest, client)?**
-*Answer:* It follows Domain-Driven Design (DDD). It keeps logic highly cohesive by domain. If the system grows, these folders can be easily extracted into independent, deployable microservices.
-*Follow-up:* What challenges do you face when actually splitting these folders into separate microservices?
+**Strong answer:**
 
----
+Right now it is a modular monolith plus a separate consumer process. The code is grouped by domains like auth, client, ingest, processor, and analytics, but most modules still live in one backend codebase and share config/models. It could evolve into microservices later, but I would not call it a full microservice architecture yet.
 
-## 🟡 Intermediate Level (Patterns, Queues & Data Flow)
+**Common mistake to avoid:**
 
-**Q16. What is Dependency Injection (DI), as seen in the `Auth Service`?**
-*Answer:* DI is a design pattern where an object receives its dependencies from outside rather than creating them itself. In our backend, the `AuthController` is given an `AuthService` instance, and the `AuthService` is given a `UserRepository` instance through the `dependencies.js` container.
-*Follow-up:* How does DI make writing unit tests for the `AuthService` easier?
+Do not claim every folder is already an independent microservice. It is better to say the folder structure makes future extraction easier.
 
-**Q17. Explain the flow of data from when a user hits the `demo` app to when it appears on the Dashboard.**
-*Answer:* User hits demo app -> `monitoring.js` catches it and posts to `Ingest Service` -> `Ingest Service` pushes to RabbitMQ -> `consumer.js` (Processor) pulls from RabbitMQ and saves to DB -> `Analytics Service` queries DB -> React Dashboard fetches from `Analytics Service`.
-*Follow-up:* Which part of this pipeline is asynchronous, and why?
+## 2. Express Entry Point and Request Lifecycle
 
-**Q18. What is the role of RabbitMQ (amqplib) in this project?**
-*Answer:* It acts as an asynchronous message broker between the high-traffic `Ingest Service` and the slower `Processor Service`. It absorbs traffic spikes by queueing the logs until the processor is ready to write them to the DB.
-*Follow-up:* What is an Exchange in RabbitMQ, and do we need one for a simple task queue?
+### Beginner question: What happens in `server/src/server.js`?
 
-**Q19. How does `consumer.js` within the Processor Service interact with RabbitMQ?**
-*Answer:* It connects to the RabbitMQ server, binds to a specific queue (e.g., `api_logs`), and listens for incoming messages. Upon receiving a message, it processes it (e.g., batch-inserting to a DB) and acknowledges (ACK) the message so it's removed from the queue.
-*Follow-up:* What happens to a message in RabbitMQ if the consumer crashes before sending an ACK?
+**Say this first:**
 
-**Q20. Why do we batch records in the `Processor Service` before saving to the database?**
-*Answer:* Batch inserting (e.g., taking 100 queue messages and doing a single bulk database insert) drastically reduces database connection overhead, IOPS, and network round-trips compared to inserting 100 records one by one.
-*Follow-up:* What are the risks of batching, and how do you handle partial failures in a batch?
+`server.js` creates the Express app, adds global middleware, registers routes, connects to MongoDB, PostgreSQL, and RabbitMQ, starts the HTTP server, and handles graceful shutdown.
 
-**Q21. Explain how a JWT is constructed and verified.**
-*Answer:* A JWT has three parts: Header, Payload (data like userId and role), and Signature. The Auth service signs it using a secret key. A middleware later verifies the signature using the same key to ensure the token hasn't been tampered with.
-*Follow-up:* If a JWT has no expiry time, how can we revoke it when a user logs out?
+**How it works in this project:**
 
-**Q22. What is the difference between a Repository and a Service?**
-*Answer:* A Repository is responsible solely for data access and abstracting the underlying database (e.g., MongoDB/Mongoose ops). A Service consumes repositories and executes business rules/logic (e.g., checking if an email exists before creating a user).
-*Follow-up:* Should a Controller ever call a Repository directly?
+It adds:
 
-**Q23. Describe how you would handle structured logging in this server.**
-*Answer:* I would use `winston` combined with morgan or a similar middleware to log requests in a structured JSON format. This allows log aggregation tools (like ELK standard) to parse fields (level, timestamp, traceId) efficiently.
-*Follow-up:* Why is `console.log` insufficient for a production application?
+- `helmet()` for security headers.
+- `cors({ origin: true, credentials: true })` for browser requests with cookies.
+- `cookieParser()` for reading the `authToken` cookie.
+- `express.json()` and `express.urlencoded()` for request bodies.
+- A request logger.
+- `/health` and `/` routes.
+- Feature routers for auth, ingest, analytics, and client management.
+- A final 404 handler and centralized `errorHandler`.
 
-**Q24. In the `dependencies.js` file, why do we export a single initialized `Container` object?**
-*Answer:* It guarantees that dependencies are instantiated as singletons. Meaning, every time a route imports the controller across the lifecycle of the Node application, it uses the same cached instance rather than reconnecting to DB repositories repeatedly.
-*Follow-up:* In what situation would you want a new scope/instance per request instead of a singleton?
+### Follow-up: What is the route/controller/service/repository pattern?
 
-**Q25. How do you implement graceful shutdown in this Node.js/Express system?**
-*Answer:* By listening for `SIGTERM` and `SIGINT` signals. Upon receiving them, the backend should stop accepting new Express requests, finish processing in-flight requests, close the RabbitMQ connection safely, close DB connections, and then exit the process.
-*Follow-up:* What might happen to the RabbitMQ queue if we force kill the Node process instantly?
+**Strong answer:**
 
-**Q26. Why might this system use both MongoDB and PostgreSQL?**
-*Answer:* MongoDB (NoSQL) is excellent for unstructured/semi-structured raw log data that might change schema often or come in high volumes. PostgreSQL (Relational) is ideal for strict, relational data like User Accounts, Client API Keys, and billing data ensuring ACID compliance.
-*Follow-up:* How do you tie data between MongoDB and PostgreSQL since they don't share foreign keys?
+It is a layered backend pattern:
 
-**Q27. How does error handling work at the Express level in this architecture?**
-*Answer:* The architecture utilizes a centralized error-handling middleware. Controllers wrap async logic in `try-catch` blocks or use a wrapper that forwards errors to `next(err)`. The global middleware catches it, logs it, and formats a standard JSON error response for the client.
-*Follow-up:* How do you differentiate between operational errors (e.g., Invalid input) and programmer errors (e.g., undefined variable)?
+```text
+Route -> Middleware -> Controller -> Service -> Repository -> Database
+```
 
-**Q28. What does `cors` middleware do, and why is it necessary for the Dashboard?**
-*Answer:* Cross-Origin Resource Sharing (CORS) allows the Dashboard (running perhaps on localhost:5173 or a different domain) to make AJAX requests to the Backend (localhost:3000). The browser blocks these by default for security, but the CORS middleware adds headers allowing it.
-*Follow-up:* Should CORS allow `*` (all origins) in production? 
+Routes define URL mappings. Middleware handles cross-cutting checks like auth or validation. Controllers deal with HTTP request and response objects. Services contain business rules. Repositories isolate database access.
 
-**Q29. How can `consumer.js` scale to handle a massive backlog of messages?**
-*Answer:* Because it's reading from RabbitMQ, we can horizontally scale by spinning up multiple instances of `consumer.js` (worker nodes). RabbitMQ will automatically round-robin distribute the queue messages among all active consumers.
-*Follow-up:* If two consumers process logs for the same time window, how does the Analytics database handle concurrent writes?
+### Follow-up: Why should controllers not contain business logic?
 
-**Q30. Explain what a `Dead Letter Queue` (DLQ) is in the context of RabbitMQ.**
-*Answer:* If the `consumer.js` repeatedly fails to process a message (e.g., malformed payload that breaks DB validation) and rejects it, RabbitMQ can route this message to a DLQ so it doesn't block the main queue and can be analyzed later.
-*Follow-up:* How do you configure a DLQ using `amqplib`?
+**Strong answer:**
 
-**Q31. How is `uuid` used in the telemetry logging process?**
-*Answer:* `uuid` is generated to serve as a unique `traceId` or `logId` for each incoming request, ensuring every log can be uniquely identified, tracked across services, and to prevent duplicate processing.
-*Follow-up:* Should the UUID be generated by the `monitoring.js` client SDK or the `Ingest Service`? 
+Controllers are tied to Express, so keeping business logic there makes the code harder to test and reuse. In this project, services like `AuthService`, `ClientService`, `IngestService`, and `AnalyticsService` contain the main rules, while controllers mostly extract request data and format responses.
 
-**Q32. Discuss the difference between atomic updates and complex transactions in this backend.**
-*Answer:* MongoDB supports atomic updates at the document level (e.g., `$inc` a hit counter). PostgreSQL supports full multi-table transactions. For API analytics counters, atomic updates in Mongo are faster, whereas transferring API ownership between two clients requires a SQL transaction.
-*Follow-up:* What happens if an atomic update is sent twice?
+### Advanced discussion: What would you improve in the route layer?
 
-**Q33. What is the role of `cookie-parser` if we already have JWTs?**
-*Answer:* While JWTs can be sent in headers, they can also be securely stored in HTTP-Only cookies to prevent Cross-Site Scripting (XSS) attacks. `cookie-parser` parses the `Cookie` header and populates `req.cookies` with the token.
-*Follow-up:* What is the tradeoff of using cookies versus the `Authorization` header with local storage?
+**Strong answer:**
 
-**Q34. How do you implement Pagination in the `Analytics Service`?**
-*Answer:* By taking `page` and `limit` query parameters from the request. In MongoDB/Mongoose, mapping these to `.skip((page - 1) * limit).limit(limit)`, and returning the data alongside the total count of documents.
-*Follow-up:* Why does `.skip()` become slow with very large collections, and what's an alternative?
+I would make route paths more versioned, for example `/api/v1/hit` and `/api/v1/analytics`. I would also add request validation schemas for more endpoints, especially client creation and API key creation, because currently auth routes use Zod validation more clearly than some other modules.
 
-**Q35. How do you manage API versions for the `Ingest` and `Analytics` services?**
-*Answer:* By suffixing the routes in Express (e.g., `app.use('/api/v1/ingest', IngestRouter)`). If we introduce a breaking change to the log payload schema, we can create `/v2/ingest` while maintaining backwards compatibility.
-*Follow-up:* How does versioning impact the structure of the `controllers` and `services` folders?
+## 3. Authentication, JWT, Cookies, and Roles
 
----
+### Beginner question: How does authentication work?
 
-## 🔴 Advanced Level (Scaling, Optimization & Architecture Deep Dives)
+**Say this first:**
 
-**Q36. How do you optimize `monitoring.js` to ensure zero impact on the consuming client's latency?**
-*Answer:* It should hook into the `res.on('finish', ...)` event to process the log *after* the client app has sent its response to the user. Also, instead of making an HTTP request for every log, the SDK should maintain an in-memory buffer and use `setTimeout/setInterval` to batch-send logs asynchronously.
-*Follow-up:* What happens if the client server crashes before the buffer flushes?
+Users log in through the auth service. The backend verifies the username and password, generates a JWT, and stores it in an HTTP-only cookie named `authToken`. Protected routes use the `authenticate` middleware to verify that cookie and attach the decoded user data to `req.user`.
 
-**Q37. Describe how you would handle database connection pooling for PostgreSQL (pg).**
-*Answer:* Using `pg.Pool`, we maintain a pool of reusable database connections. Instead of opening/closing a connection per request, the application checks out a connection from the pool, runs the query, and releases it back. This prevents connection exhaustion under heavy load.
-*Follow-up:* How do you determine the optimal pool size for a Node event-loop service?
+**How it works in this project:**
 
-**Q38. How to handle "Backpressure" if messages enter RabbitMQ faster than `consumer.js` can process them?**
-*Answer:* We set a `prefetch` count on the consumer channel (`channel.prefetch(100)`). This ensures the worker only takes up to 100 unacknowledged messages at a time. If the DB is slow, the worker halts fetching, preventing out-of-memory errors in the Node process while RabbitMQ safely buffers on disk.
-*Follow-up:* What happens if RabbitMQ runs out of disk space during high backpressure?
+- Login route: `POST /api/auth/login`.
+- Controller: `AuthController.login()`.
+- Service: `AuthService.login()`.
+- User lookup: `UserRepository.findByUsername()`.
+- Password check: `bcrypt.compare()`.
+- JWT generation: `jwt.sign()` using `config.jwt.secret`.
+- Cookie name: `authToken`.
+- Middleware: `server/src/shared/middlewares/authenticate.js`.
 
-**Q39. Explain the implementation of multi-tenancy in this monitoring system.**
-*Answer:* Every API log must be tagged with an `apiKey` or `clientId`. Data is logically separated in the DB. The `Analytics Service` uses row-level/document-level isolation by mandating `WHERE clientId = ?` for every query based on the authenticated user's scope.
-*Follow-up:* How would you implement database-level partitioning (sharding) for different large clients?
+### Follow-up: What is inside the JWT payload?
 
-**Q40. How does Mongoose Schema indexing impact the Analytics Service performance?**
-*Answer:* The Analytics service aggregates data based on `timestamp`, `endpoint`, and `status`. Without compound indexes on `{ clientId: 1, timestamp: -1, endpoint: 1 }`, Mongo performs collection-scans. Adding proper indexes allows logarithmic time complexity for aggregations.
-*Follow-up:* What is the downside of adding too many indexes to the Ingest database? 
+**Strong answer:**
 
-**Q41. What is the "Outbox Pattern", and why might this system need it?**
-*Answer:* If the Client Service creates a new API Key in PostgreSQL and needs to publish an event about it via RabbitMQ, doing both isn't atomically safe without dual-commit protocols. The Outbox pattern writes the event securely in a SQL table within the same transaction, and a separate worker polls it to publish to RabbitMQ.
-*Follow-up:* How do you ensure the outbox poller guarantees at-least-once delivery?
+The payload contains `userId`, `username`, `email`, `role`, and `clientId`. That lets middleware identify the logged-in user and lets downstream services enforce role and tenant access rules.
 
-**Q42. Compare pre-aggregating data upon ingestion vs on-the-fly aggregation in the Analytics Service.**
-*Answer:* On-the-fly is accurate but CPU/DB intensive on read operations. Pre-aggregating (e.g., Consumer increments a counter in Mongo: `hits_2023_10_01_api_users: +1`) speeds up read-time drastically for the Dashboard, representing a shift from read-heavy architecture to a time-series roll-up architecture.
-*Follow-up:* How do you architect Mongoose schemas for Time Series data? 
+### Follow-up: Why use an HTTP-only cookie instead of local storage?
 
-**Q43. How would you secure the `Ingest Service` endpoint against arbitrary generic logging attacks?**
-*Answer:* 1. The payload must be structurally validated via `zod`. 2. The `apiKey` in headers must be validated aggressively (using Redis for fast caching rather than DB lookups). 3. Rate limiting per client. 4. Payload size limits via `express.json({ limit: '10kb' })`.
-*Follow-up:* How does looking up an `apiKey` in Redis improve ingest latency compared to PostgreSQL?
+**Strong answer:**
 
-**Q44. What happens if RabbitMQ cluster partitions (Split-Brain scenario)?**
-*Answer:* In a distributed setup, if network drops between RabbitMQ nodes, they might accept conflicting messages independently. Using Quorum Queues (based on the Raft consensus algorithm) ensures data consistency, meaning a queue operation requires a majority consensus to prevent lost messages.
-*Follow-up:* Does a Node.js client (`amqplib`) handle queue reconnections automatically? 
+An HTTP-only cookie is not readable by JavaScript, so it reduces the impact of XSS stealing the token. The tradeoff is that cookie-based auth needs careful CORS and CSRF protection. In this code, CORS enables credentials, and cookies are marked `httpOnly`; in production I would also ensure `secure`, `sameSite`, and CSRF strategy are correctly configured.
 
-**Q45. How would you trace a single request's failure across the Client SDK, the Ingest Service, and the Processor?**
-*Answer:* Implement Distributed Tracing (e.g., OpenTelemetry, Jaeger). `monitoring.js` generates an `X-Correlation-ID`, attaches it to the HTTP headers. Ingest passes it into the RabbitMQ message, and the Processor logs database failures using that exact `Correlation-ID`, allowing end-to-end trace searches in Kibana.
-*Follow-up:* How do you pass the correlation ID implicitly through async functions in Node without prop-drilling? (Answer: AsyncLocalStorage).
+### Follow-up: What is `bcryptjs` used for?
 
-**Q46. How do you perform database migrations with PostgreSQL in a CI/CD pipeline?**
-*Answer:* Using migration tools like Knex, Prisma, or Flyway. Migrations are written as versioned SQL scripts. The CI pipeline runs `migrate:up` before deploying new application code. The application never auto-migrates in production to ensure safety.
-*Follow-up:* What are zero-downtime database migrations, and how do you achieve them?
+**Strong answer:**
 
-**Q47. If the `Dashboard` requires real-time graph updates, how would you migrate from REST to Server-Sent Events (SSE) or WebSockets?**
-*Answer:* In the Analytics service, we integrate WebSockets (`Socket.io`). The `Processor`, after inserting into DB, can emit an event via Redis Pub/Sub. The Analytics service subscribes to Redis, receives the event, and pushes the real-time aggregated tick instantly over WebSocket to the React client.
-*Follow-up:* Why might SSE be a better, lighter choice than WebSockets for this strictly one-way data stream?
+It hashes passwords before storing them and compares login attempts with stored hashes. Passwords should be hashed, not encrypted, because we never need to recover the original password. We only need to verify whether a submitted password matches.
 
-**Q48. Discuss memory leak diagnosis in this Express application.**
-*Answer:* Take heap snapshots using `node --inspect` or utilities like `clinic.js`. Compare snapshots under load to see which objects (often improperly closed DB connections, uncleared timers in the SDK, or large cached arrays) are not garbage collected.
-*Follow-up:* How does a closure in an Express route handler easily cause a memory leak?
+### Follow-up: What roles exist?
 
-**Q49. Why structure the RabbitMQ implementation with an Exchange rather than direct Queue routing?**
-*Answer:* Scalability of features. If we currently route logs straight to an `analytics_queue`, and later want to add an `alerts_queue` to notify customers of 500 error spikes, an Exchange (Fanout or Topic) allows routing the same message to multiple bound queues simultaneously without changing Ingest code.
-*Follow-up:* What is the difference between a Topic exchange and a Fanout exchange?
+**Strong answer:**
 
-**Q50. How would you implement Idempotency in the Processor Service?**
-*Answer:* In case a message is read twice (due to network failure right before acking RabbitMQ), the Processor must ensure it doesn't duplicate the data. We enforce this by using the `msg.properties.messageId` (or traceId) and performing an `upsert` or checking if it exists in DB, ensuring retries have no unintended side effects.
-*Follow-up:* What performance cost does idempotency introduce, and how do you mitigate it?
+The main roles are:
+
+- `super_admin`: platform-level admin.
+- `client_admin`: admin for one client organization.
+- `client_viewer`: user who can view analytics.
+
+Permissions like `canCreateApiKeys`, `canManageUsers`, `canViewAnalytics`, and `canExportData` are stored on the user model.
+
+### Advanced discussion: How would you handle logout and token revocation?
+
+**Strong answer:**
+
+Currently logout clears the cookie, which works on the browser side. But a JWT remains valid until expiry if someone already has it. For stronger revocation, I would use short-lived access tokens, refresh tokens, token versioning on the user record, or a server-side denylist for high-risk cases.
+
+**Common mistake to avoid:**
+
+Do not say the frontend sends JWT in an Authorization header for this repo. This backend reads `req.cookies.authToken`.
+
+## 4. Client Management and API Keys
+
+### Beginner question: What does the Client Service do?
+
+**Say this first:**
+
+The Client Service manages customer organizations, their users, and their API keys. API keys allow external client applications to send API hit data to the ingest endpoint.
+
+**How it works in this project:**
+
+- Client routes are mounted under `/api`.
+- Client onboarding route: `POST /api/admin/clients/onboard`.
+- Create client user: `POST /api/admin/clients/:clientId/users`.
+- Create API key: `POST /api/admin/clients/:clientId/api/keys`.
+- List API keys: `GET /api/admin/clients/:clientId/api/keys`.
+- Main service: `server/src/services/client/services/clientService.js`.
+
+### Follow-up: How is an API key created?
+
+**Strong answer:**
+
+`ClientService.createApiKey()` checks that the client exists, checks that the user can access that client, verifies the user is a `super_admin` or `client_admin`, generates a key like `apim_<random>`, and saves it through `ApiKeyRepository`.
+
+### Follow-up: How does the backend validate an API key during ingestion?
+
+**Strong answer:**
+
+`validateApiKey.js` reads the `x-api-key` header, looks up the key using `clientServices.getClientByApiKey()`, checks that the client is active, checks that the key has `permissions.canIngest`, and then attaches `req.client` and `req.apiKey` for the ingest controller.
+
+### Follow-up: What would you do if an API key is compromised?
+
+**Strong answer:**
+
+I would deactivate the old key, create a new key, notify the client to rotate it, and monitor suspicious traffic. For a stronger system, I would add key rotation endpoints, key last-used tracking, audit logs, IP/origin restrictions, and possibly temporary dual-key support during rotation.
+
+### Advanced discussion: Should API keys be stored as plain text?
+
+**Strong answer:**
+
+In this code, API key values are stored and looked up directly. For better security, I would store only a hash of the key and show the plain key only once during creation. During validation, hash the incoming key and compare hashes. That way a database leak does not expose usable API keys.
+
+## 5. Ingest Service
+
+### Beginner question: What is the responsibility of the Ingest Service?
+
+**Say this first:**
+
+The Ingest Service receives API hit data from client applications, validates the data, adds trusted client/API key metadata, and publishes the hit as an event to RabbitMQ. It returns `202 Accepted` when the event is queued.
+
+**How it works in this project:**
+
+- Route: `POST /api/hit`.
+- Middleware: `validateApiKey`.
+- Middleware: `express-rate-limit`.
+- Controller: `IngestController.ingestHit()`.
+- Service: `IngestService.ingestApiHit()`.
+- Producer: `EventProducer.publishApiHit()`.
+
+### Follow-up: What fields does the ingest payload need?
+
+**Strong answer:**
+
+The service validates fields like `serviceName`, `endpoint`, `method`, `statusCode`, and `latencyMs`. The trusted `clientId` and `apiKeyId` are not accepted from the caller directly; they are added after API key validation.
+
+### Follow-up: Why return `202 Accepted` instead of `200 OK`?
+
+**Strong answer:**
+
+Because the hit is accepted and queued, but it has not necessarily been written to all databases yet. `202 Accepted` communicates asynchronous processing more accurately than `200 OK`.
+
+### Follow-up: Why not write directly to MongoDB and PostgreSQL in the ingest request?
+
+**Strong answer:**
+
+Direct writes would make the client wait on database performance and would make traffic spikes harder to absorb. RabbitMQ lets the API respond quickly and lets the processor handle database writes at its own pace.
+
+### Advanced discussion: How would you harden the ingest endpoint?
+
+**Strong answer:**
+
+I would add stricter body size limits, schema validation at the route level, per-client rate limiting instead of only IP-based limiting, hashed API keys, optional IP/origin restrictions, and API key caching with careful invalidation. I would also add correlation IDs so failures can be traced from ingest to processor.
+
+**Common mistake to avoid:**
+
+Do not say the ingest service fully processes the hit. It queues the hit and the processor does the database work.
+
+## 6. RabbitMQ Producer and Reliability
+
+### Beginner question: Why does this project use RabbitMQ?
+
+**Say this first:**
+
+RabbitMQ decouples fast ingestion from slower processing. It lets the backend accept API hit events quickly and process them asynchronously, which helps during traffic spikes or temporary database slowness.
+
+**How it works in this project:**
+
+- `EventProducer` publishes `API_HIT` messages.
+- Messages are JSON with event data and metadata.
+- The queue name comes from `config.rabbitmq.queue`, defaulting to `api_hits`.
+- The producer uses retry logic and a circuit breaker.
+
+### Follow-up: What does the producer publish?
+
+**Strong answer:**
+
+It publishes a message with:
+
+```text
+type: API_HIT
+data: eventData
+publishedAt
+attempt
+```
+
+RabbitMQ message properties include `messageId`, `correlationId`, timestamp, content type, and persistent delivery.
+
+### Follow-up: What is a circuit breaker?
+
+**Strong answer:**
+
+A circuit breaker prevents repeated calls to a failing dependency. If RabbitMQ publishing keeps failing, the circuit can open and reject new publish attempts for a cooldown period. This protects the system from wasting resources and failing slowly under a known outage.
+
+### Follow-up: What is backpressure?
+
+**Strong answer:**
+
+Backpressure happens when events arrive faster than downstream systems can handle them. RabbitMQ buffers messages, and the consumer uses `prefetch` so it only takes a limited number of unacknowledged messages at once. On the producer side, the code also observes channel backpressure through the publish return value and drain event.
+
+### Advanced discussion: Why use direct queue publishing now, and when would exchanges help?
+
+**Strong answer:**
+
+Direct queue publishing is enough for one simple work queue. If we later need the same API hit event to feed analytics, alerting, billing, and audit pipelines, using a topic or fanout exchange would let us route the same event to multiple queues without changing the ingest service each time.
+
+## 7. Processor Consumer
+
+### Beginner question: What does the processor do?
+
+**Say this first:**
+
+The processor is a separate consumer process. It reads API hit messages from RabbitMQ, validates the message shape, saves the raw event to MongoDB, and updates aggregated endpoint metrics in PostgreSQL.
+
+**How it works in this project:**
+
+- Entry file: `server/src/services/processor/consumer.js`.
+- Service: `ProcessorService`.
+- Raw event repository: `ApiHitRepository`.
+- Metrics repository: `MetricsRepository`.
+- Message schema validation uses Zod.
+- Consumer manually ACKs messages after successful processing.
+
+### Follow-up: What happens if the consumer crashes before ACK?
+
+**Strong answer:**
+
+If the message was delivered but not acknowledged, RabbitMQ can redeliver it. That is why idempotency matters. The system should be able to process a duplicate delivery without corrupting metrics.
+
+### Follow-up: How does this code handle duplicate messages?
+
+**Strong answer:**
+
+The consumer keeps an in-memory set of processed message IDs and skips duplicates during the process lifetime. The raw MongoDB hit model also has a unique `eventId`, so duplicate raw inserts are protected. However, the in-memory set resets on restart, so for stronger idempotency, the metrics update also needs to be protected against duplicate event processing.
+
+### Follow-up: Does the processor batch records?
+
+**Strong answer:**
+
+In the current repo, it processes events one at a time. Batching could be added later to improve throughput, but it introduces complexity around partial failures, retries, and idempotency.
+
+### Advanced discussion: How does retry and DLQ handling work?
+
+**Strong answer:**
+
+When processing fails, the consumer checks whether the error is retryable and whether retry attempts remain. Retryable messages are scheduled back onto the queue with retry headers. Non-retryable messages or messages that exceed retry limits are sent to a dead letter queue named with `.dlq`.
+
+**Common mistake to avoid:**
+
+Do not claim the current processor uses bulk inserts or implemented batching. It currently processes individual messages.
+
+## 8. MongoDB and PostgreSQL Data Design
+
+### Beginner question: Why does the backend use both MongoDB and PostgreSQL?
+
+**Say this first:**
+
+MongoDB stores document-style operational data and raw events. PostgreSQL stores aggregated analytics metrics that are easier to query with SQL.
+
+**How it works in this project:**
+
+MongoDB stores:
+
+- `users`
+- `clients`
+- `api_keys`
+- `api_hits`
+
+PostgreSQL stores:
+
+- `endpoint_metrics`
+
+### Follow-up: What is stored in `api_hits`?
+
+**Strong answer:**
+
+Each raw API hit includes `eventId`, `timestamp`, `serviceName`, `endpoint`, `method`, `statusCode`, `latencyMs`, `clientId`, `apiKeyId`, `ip`, and `userAgent`. This is useful for audit, debugging, and future reprocessing.
+
+### Follow-up: What is stored in `endpoint_metrics`?
+
+**Strong answer:**
+
+It stores aggregated metrics per client, service, endpoint, method, and time bucket. It tracks `total_hits`, `error_hits`, `avg_latency`, `min_latency`, and `max_latency`. The unique key lets PostgreSQL upsert the same metric bucket instead of creating duplicate rows.
+
+### Follow-up: Why aggregate by time bucket?
+
+**Strong answer:**
+
+Time buckets make dashboard queries faster. Instead of scanning millions of raw hits, the dashboard can read hourly or minute-level summary rows. This is a common tradeoff: more work at write time, faster reads later.
+
+### Advanced discussion: How do you keep MongoDB and PostgreSQL consistent?
+
+**Strong answer:**
+
+This system prioritizes saving the raw MongoDB event first. If metrics update fails after the raw hit is saved, the raw event still exists and can be reprocessed. For stronger consistency, I would add a reprocessing job, event status tracking, or an outbox/reconciliation process.
+
+## 9. Analytics Service
+
+### Beginner question: What does the Analytics Service do?
+
+**Say this first:**
+
+The Analytics Service reads aggregated metrics from PostgreSQL and returns dashboard-friendly data such as total hits, error hits, success hits, error rate, average latency, top endpoints, and time series.
+
+**How it works in this project:**
+
+- Routes:
+  - `GET /api/analytics/stats`
+  - `GET /api/analytics/dashboard`
+- Controller: `AnalyticsController`.
+- Service: `AnalyticsService`.
+- Repository: `MetricsRepository`.
+
+### Follow-up: How does analytics authorization work?
+
+**Strong answer:**
+
+The route uses `authenticate`, so the user must be logged in. The controller checks whether the user is a super admin. Super admins can query all clients or a specific client. Non-super-admin users must have a valid client association and `permissions.canViewAnalytics`.
+
+### Follow-up: What queries does the dashboard call?
+
+**Strong answer:**
+
+`getDashboard()` combines:
+
+- `getOverallStats()`
+- `getTopEndpoints()`
+- `getTimeSeries()`
+
+It uses `Promise.allSettled()`, so one failed subquery does not necessarily prevent the whole dashboard response from being assembled.
+
+### Follow-up: Why query PostgreSQL instead of MongoDB for dashboard metrics?
+
+**Strong answer:**
+
+PostgreSQL already has pre-aggregated metrics in `endpoint_metrics`, which makes dashboard queries much cheaper. Querying MongoDB raw hits for every dashboard refresh would become expensive as traffic grows.
+
+### Advanced discussion: How would you make analytics real-time?
+
+**Strong answer:**
+
+For one-way dashboard updates, I would consider Server-Sent Events. The processor could publish a lightweight update after metrics change, and the API server could push updates to subscribed dashboards. For more interactive use cases, WebSockets could work. I would still keep PostgreSQL as the source of truth for metrics.
+
+## 10. Error Handling and Response Format
+
+### Beginner question: How are errors handled?
+
+**Say this first:**
+
+Controllers catch errors and pass them to `next(error)`. The global `errorHandler` middleware formats the error response. Custom errors can use `AppError` to carry an HTTP status code.
+
+**How it works in this project:**
+
+- Utility: `shared/utils/AppError.js`.
+- Formatter: `shared/utils/responseFormatter.js`.
+- Middleware: `shared/middlewares/errorHandler.js`.
+- Controllers generally use `try/catch` and `next(error)`.
+
+### Follow-up: What is the difference between operational and programmer errors?
+
+**Strong answer:**
+
+Operational errors are expected runtime failures, like invalid input, expired token, missing API key, or client not found. They should return clear HTTP responses. Programmer errors are bugs, like accessing a property on `undefined`; those should be logged, fixed, and often treated as internal server errors.
+
+### Follow-up: Why use a response formatter?
+
+**Strong answer:**
+
+It keeps API responses consistent. Clients can expect a predictable shape for success and error responses instead of every controller returning different JSON structures.
+
+### Advanced discussion: What would you improve?
+
+**Strong answer:**
+
+I would standardize validation errors, add correlation IDs to every log and response, avoid leaking internal error messages in production, and add centralized async route wrappers to reduce repeated `try/catch` blocks.
+
+## 11. Logging and Observability
+
+### Beginner question: How does logging work?
+
+**Say this first:**
+
+The backend uses a shared logger, likely Winston-based, to log server events, request details, database operations, and RabbitMQ processing. Logs help debug failures across ingest, processor, and analytics.
+
+**How it works in this project:**
+
+- Logger config: `server/src/shared/config/logger.js`.
+- `server.js` logs method, path, IP, and user agent.
+- Services and repositories log important operations and errors.
+- RabbitMQ producer and consumer log publishing, processing, retries, and failures.
+
+### Follow-up: Why is `console.log` not enough?
+
+**Strong answer:**
+
+Production logs need levels, timestamps, structured fields, and consistent formatting. With structured logs, tools like ELK, Datadog, or CloudWatch can filter by `eventId`, `clientId`, endpoint, or error type.
+
+### Follow-up: How would you trace one API hit end to end?
+
+**Strong answer:**
+
+Use an `eventId` or correlation ID. The ingest service creates an `eventId`, the RabbitMQ message uses it as `messageId` and `correlationId`, the processor logs with it, and database records store it. For a larger system, I would add OpenTelemetry and propagate trace IDs through HTTP and RabbitMQ.
+
+### Advanced discussion: What metrics would you monitor?
+
+**Strong answer:**
+
+I would monitor request rate, ingest latency, RabbitMQ queue depth, publish failures, consumer processing rate, retry count, DLQ count, MongoDB write failures, PostgreSQL query latency, and analytics API latency. Queue depth and DLQ count are especially important for this architecture.
+
+## 12. Security
+
+### Beginner question: What security controls exist?
+
+**Say this first:**
+
+The backend uses Helmet for security headers, CORS with credentials, JWT cookies for dashboard auth, bcrypt password hashing, API keys for ingest auth, rate limiting on ingest, and role/permission checks for protected operations.
+
+### Follow-up: What does Helmet do?
+
+**Strong answer:**
+
+Helmet sets HTTP security headers that reduce common browser-based attacks, such as clickjacking and some content sniffing issues. It is not complete security by itself, but it is a good baseline.
+
+### Follow-up: What does CORS do here?
+
+**Strong answer:**
+
+CORS controls whether browsers allow the frontend to call the backend from a different origin. This backend enables credentials because auth uses cookies. In production, I would restrict allowed origins rather than allowing all origins dynamically.
+
+### Follow-up: How does rate limiting help?
+
+**Strong answer:**
+
+Rate limiting protects the ingest endpoint from excessive requests. In this code, `express-rate-limit` is applied to `POST /api/hit`. For multiple app instances, the limiter should use shared storage like Redis instead of in-memory state.
+
+### Advanced discussion: What are the biggest security improvements?
+
+**Strong answer:**
+
+I would store hashed API keys, configure strict CORS origins, set cookie `sameSite`, add CSRF protection if needed, validate all request bodies consistently, add request body size limits, add audit logs for admin actions, and avoid default fallback secrets in production.
+
+## 13. Scaling and Performance
+
+### Beginner question: How does this backend scale?
+
+**Say this first:**
+
+The architecture scales by separating ingestion from processing. The Express API can scale horizontally for HTTP traffic, RabbitMQ buffers events, and multiple consumer processes can process queue messages in parallel.
+
+### Follow-up: How would you scale the consumer?
+
+**Strong answer:**
+
+Run multiple instances of the consumer process. RabbitMQ distributes messages across consumers. The consumer uses manual ACKs and `prefetch`, so each worker only handles a limited number of unacknowledged messages.
+
+### Follow-up: How does PostgreSQL handle concurrent metric updates?
+
+**Strong answer:**
+
+The metrics table has a uniqueness constraint on client, service, endpoint, method, and time bucket. `MetricsRepository.upsertEndpointMetrics()` uses `INSERT ... ON CONFLICT DO UPDATE`, so concurrent events update the same aggregate row instead of creating duplicates.
+
+### Follow-up: What is the downside of indexes?
+
+**Strong answer:**
+
+Indexes speed up reads but slow down writes and consume storage. This matters for `api_hits` because raw events may be high volume. Indexes should match real query patterns, not be added blindly.
+
+### Advanced discussion: What bottlenecks would you expect first?
+
+**Strong answer:**
+
+Likely bottlenecks are API key lookup latency, RabbitMQ queue growth, MongoDB raw write throughput, PostgreSQL upsert contention on hot metric buckets, and dashboard query latency over large time ranges. I would measure before optimizing and add caching, partitioning, batching, or rollups based on evidence.
+
+## 14. Docker and Deployment
+
+### Beginner question: What does `docker-compose.yml` do?
+
+**Say this first:**
+
+It defines the local/containerized environment for the backend, including PostgreSQL, MongoDB, RabbitMQ, pgAdmin, the API app, and the consumer.
+
+**How it works in this project:**
+
+- PostgreSQL runs on port `5432`.
+- MongoDB runs on port `27017`.
+- RabbitMQ uses AMQP port `5672` and management UI port `15672`.
+- API app exposes port `5000`.
+- Consumer runs separately using `Dockerfile.consumer`.
+
+### Follow-up: What is the difference between Dockerfile and docker-compose?
+
+**Strong answer:**
+
+A Dockerfile describes how to build one image. Docker Compose describes how to run multiple services together, including environment variables, ports, volumes, dependencies, and networks.
+
+### Follow-up: How does graceful shutdown work?
+
+**Strong answer:**
+
+The API server listens for `SIGTERM` and `SIGINT`, closes the HTTP server, disconnects MongoDB, closes PostgreSQL, closes RabbitMQ, and then exits. The consumer also listens for shutdown signals and closes queue/database connections.
+
+### Advanced discussion: What deployment improvements would you add?
+
+**Strong answer:**
+
+I would add health checks for consumer readiness, centralize secrets management, run migrations safely before deployment, set resource limits, monitor queue depth, and fix the `processor` npm script path because `server/package.json` points to `src/modules/processor/consumer.js` while the actual file is under `src/services/processor/consumer.js`.
+
+## 15. Common Interview Deep Dives
+
+### Q: Explain idempotency in this system.
+
+**Strong answer:**
+
+RabbitMQ can redeliver messages if a consumer crashes before ACK, so processing must tolerate duplicates. This project uses `eventId` as a unique identifier. MongoDB protects raw events with a unique `eventId`, and the consumer keeps an in-memory processed ID set. For stronger idempotency, I would make the PostgreSQL metrics update duplicate-safe too, for example by recording processed event IDs durably or using a separate processed-events table.
+
+### Q: What is a Dead Letter Queue?
+
+**Strong answer:**
+
+A DLQ stores messages that cannot be processed successfully after retries or are considered non-retryable. This prevents a bad message from blocking the main queue. In this code, failed messages can be sent to a queue named like `api_hits.dlq` with headers describing the reason and error.
+
+### Q: What is the Outbox Pattern, and does this project need it?
+
+**Strong answer:**
+
+The Outbox Pattern stores an event in the same database transaction as a state change, then a separate worker publishes that event to a broker. It prevents losing events when a database write succeeds but message publishing fails. This project publishes ingest events before database writes, so the classic outbox is not central to the current ingest flow. It could be useful later for admin events, audit events, billing events, or any workflow that must atomically update a database and publish an event.
+
+### Q: How would you add API versioning?
+
+**Strong answer:**
+
+I would introduce versioned route prefixes like `/api/v1/hit` and `/api/v1/analytics`. For breaking payload changes, keep v1 handlers while adding v2 handlers. Services can share internal logic where possible, but validation schemas and controllers may differ per version.
+
+### Q: How would you add pagination?
+
+**Strong answer:**
+
+For analytics time series, `MetricsRepository.getMetrics()` already supports `limit` and `offset` internally. I would expose safe query parameters, cap `limit`, validate values, and return metadata. For very large datasets, cursor-based pagination is better than offset pagination because large offsets get slower.
+
+### Q: How would you handle a RabbitMQ outage?
+
+**Strong answer:**
+
+The producer already has retry and circuit breaker behavior. During an outage, publish attempts may fail or be rejected while the circuit is open. Operationally, I would alert on publish failures, queue connection failures, and rejected ingest events. Depending on requirements, I might add local durable buffering, but that increases complexity and failure modes.
+
+### Q: How would you explain multi-tenancy?
+
+**Strong answer:**
+
+The system is logically multi-tenant. Each client organization has users and API keys, and API hits are tagged with `clientId`. Analytics queries resolve the allowed client based on the logged-in user. Super admins can query across clients, while client users can only see their own client data.
+
+### Q: What would you improve first if this were production?
+
+**Strong answer:**
+
+My first improvements would be hashed API key storage, stricter CORS and cookie settings, consistent validation for all write routes, durable idempotency for metrics processing, shared rate-limit storage, migration tooling for PostgreSQL, and better observability around queue depth, retries, and DLQ messages.
+
+## 16. Quick Revision Answers
+
+Use these for fast practice before an interview.
+
+**What is the backend stack?**
+
+Node.js, Express, MongoDB with Mongoose, PostgreSQL with `pg`, RabbitMQ with `amqplib`, JWT, bcrypt, Zod, Winston, Docker.
+
+**What is the main backend pattern?**
+
+Layered architecture: route, middleware, controller, service, repository, database.
+
+**What does ingest do?**
+
+Validates API key and hit payload, creates an event, publishes it to RabbitMQ, returns `202 Accepted`.
+
+**What does processor do?**
+
+Consumes RabbitMQ events, saves raw hits to MongoDB, updates aggregated metrics in PostgreSQL.
+
+**What does analytics do?**
+
+Reads PostgreSQL metrics and returns dashboard stats, top endpoints, and time series.
+
+**How does dashboard auth work?**
+
+Login sets an HTTP-only `authToken` cookie containing a JWT. Middleware verifies it and sets `req.user`.
+
+**How does ingest auth work?**
+
+Client apps send `x-api-key`. The backend validates it and attaches `req.client` and `req.apiKey`.
+
+**Why RabbitMQ?**
+
+To decouple fast HTTP ingestion from slower background processing and absorb traffic spikes.
+
+**Why MongoDB?**
+
+For users, clients, API keys, and raw API hit documents.
+
+**Why PostgreSQL?**
+
+For structured aggregated metrics and efficient dashboard queries.
+
+**What is the key scaling strategy?**
+
+Run multiple API server instances and multiple consumer instances, monitor RabbitMQ queue depth, and optimize database writes/queries.
+
+**What is the safest way to discuss future improvements?**
+
+Say: "Currently the repo does X. In production, I would improve it by adding Y because Z."
 

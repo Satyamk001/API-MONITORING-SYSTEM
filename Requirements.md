@@ -1,4 +1,3 @@
-
 ## React + TypeScript + Vite + Tailwind CSS + Framer Motion
 
 > **Design Reference:** Warm off-white background, heavy condensed uppercase
@@ -9,13 +8,13 @@
 
 This is the foundation of a larger SaaS application that will eventually include:
 
-* Authentication
-* Dashboard
-* Event Monitoring
-* API Analytics
-* Schema Comparison
-* Data Visualization
-* User Management
+- Authentication
+- Dashboard
+- Event Monitoring
+- API Analytics
+- Schema Comparison
+- Data Visualization
+- User Management
 
 The codebase should therefore be structured as a scalable React application with reusable components, shared design tokens, and a consistent visual language that can be reused throughout future product phases.
 
@@ -59,5 +58,3 @@ Create reusable infrastructure that future pages can leverage.
 ✓ Sections separated by full-width 1px border-t border-border
 
 ## New Requirements
-
-currently the svgs in herodiagram is only in linear direction. use horizontal and vertical both so that less empty page is visible in hero section right side
