@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useMotionTemplate, useMotionValue, useSpring } from 'framer-motion';
-import { useAuth } from '@/app/auth/AuthContext';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import HeroDiagram from '@/components/diagrams/HeroDiagram';
 import Button from '@/components/shared/Button';
@@ -33,7 +32,6 @@ function PlayIcon() {
 
 function HeroSection() {
   const navigate = useNavigate();
-  const { login } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -135,8 +133,7 @@ function HeroSection() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Button variant="primary" onClick={() => setDialogOpen(true)}>Request Access</Button>
             <Button variant="outline" icon={<PlayIcon />} onClick={() => {
-              login('admin_demo');
-              navigate('/app/dashboard');
+              navigate('/login?demo=true');
             }}>
               Live Demo
             </Button>

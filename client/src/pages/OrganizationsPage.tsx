@@ -1,11 +1,11 @@
 import { RoleGate } from '@/app/auth/AuthContext';
-import { clientsResponse } from '@/constants/demoData';
+import { useOrganizations } from '@/hooks/useOrganizations';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
 
 export default function OrganizationsPage() {
-  const orgs = clientsResponse.data;
+  const { data: orgs, isLoading, error } = useOrganizations();
 
   return (
     <RoleGate allowedRoles={['super_admin']} fallback={<div className="font-mono text-xs uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-4">Access Denied: Root Privilege Required</div>}>
@@ -34,7 +34,7 @@ export default function OrganizationsPage() {
               </div>
               <div className="flex items-center gap-4">
                 <span className="font-mono text-[9px] uppercase tracking-widest text-accent">
-                  TOTAL ORGS: {orgs.length}
+                  TOTAL ORGS: {orgs?.length || 0}
                 </span>
                 <div className="w-px h-4 bg-dark-panel-border" />
                 <Button variant="primary" size="sm" className="h-8">
@@ -44,6 +44,11 @@ export default function OrganizationsPage() {
             </div>
 
             <div className="overflow-x-auto min-h-[400px]">
+              {isLoading ? (
+                <div className="flex h-64 items-center justify-center font-mono text-sm text-text-muted">Loading organizations...</div>
+              ) : error || !orgs ? (
+                <div className="flex h-64 items-center justify-center font-mono text-sm text-accent">Error loading organizations</div>
+              ) : (
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b border-border bg-surface-alt">
@@ -88,6 +93,7 @@ export default function OrganizationsPage() {
                   ))}
                 </tbody>
               </table>
+              )}
             </div>
           </div>
         </RevealWrapper>

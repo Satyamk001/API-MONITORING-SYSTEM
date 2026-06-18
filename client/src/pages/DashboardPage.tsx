@@ -4,7 +4,7 @@ import { BarChart } from '@/components/dashboard/BarChart';
 import { EndpointTable } from '@/components/dashboard/EndpointTable';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
-import { dashboardResponse } from '@/constants/demoData';
+import { useDashboard } from '@/hooks/useDashboard';
 
 function Sparkline({ values, color = 'stroke-accent' }: { values: number[], color?: string }) {
   const max = Math.max(...values);
@@ -29,7 +29,19 @@ function Sparkline({ values, color = 'stroke-accent' }: { values: number[], colo
 }
 
 export default function DashboardPage() {
-  const { stats, recentActitivy, topEndpoints } = dashboardResponse.data;
+  const { data, isLoading, error } = useDashboard();
+
+  if (isLoading) {
+    return <div className="flex h-64 items-center justify-center font-mono text-sm text-text-muted">Loading telemetry data...</div>;
+  }
+
+  if (error || !data) {
+    return <div className="flex h-64 items-center justify-center font-mono text-sm text-accent">Error loading telemetry data</div>;
+  }
+
+  const stats = data.stats || { totalHits: 0, errorHits: 0, avgLatency: "0" };
+  const recentActitivy = data.recentActitivy || [];
+  const topEndpoints = data.topEndpoints || [];
 
   // Generate some fake sparkline data for the demo cards based on the recentActivity
   const successHistory = recentActitivy.map(a => a.totalHits).slice(-15);

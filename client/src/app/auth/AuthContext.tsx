@@ -1,67 +1,92 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { demoUsers, LoginResponseData } from '@/constants/demoData';
+import { LoginResponseData, demoUsers } from '@/constants/demoData';
+import { authService } from '@/services/authService';
 
 interface AuthContextType {
   user: LoginResponseData | null;
   isAuthenticated: boolean;
-  login: (username: string) => void;
-  logout: () => void;
+  isLoading: boolean;
+  isDemoMode: boolean;
+  login: (username: string, password?: string) => Promise<void>;
+  demoLogin: (username: string) => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<LoginResponseData | null>(() => {
-    // Attempt to load from localStorage for persistence during demo
-    const saved = localStorage.getItem('demo_user');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
+  const [user, setUser] = useState<LoginResponseData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isDemoMode, setIsDemoMode] = useState(() => {
+    return localStorage.getItem('demo_mode') === 'true';
   });
 
   const isAuthenticated = !!user;
 
-  const login = (username: string) => {
-    // Simulate API call and set demo user state
-    const demoUser = demoUsers[username];
-    if (demoUser) {
-      setUser(demoUser);
-      localStorage.setItem('demo_user', JSON.stringify(demoUser));
-    } else {
-      console.error(`Demo user not found: ${username}`);
-    }
-  };
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        // If we were in demo mode, restore demo user from localStorage
+        if (isDemoMode) {
+          const saved = localStorage.getItem('demo_user');
+          if (saved) {
+            setUser(JSON.parse(saved));
+          }
+          setIsLoading(false);
+          return;
+        }
 
-  const logout = () => {
-    setUser(null);
+        // Real mode: try to fetch profile from backend
+        const response = await authService.getProfile();
+        setUser(response.data);
+      } catch (error) {
+        setUser(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadProfile();
+  }, [isDemoMode]);
+
+  // Real login — hits the backend API
+  const login = async (username: string, password?: string) => {
+    const response = await authService.login(username, password);
+    setUser(response.data);
+    setIsDemoMode(false);
+    localStorage.removeItem('demo_mode');
     localStorage.removeItem('demo_user');
   };
 
-  // Sync state if localStorage changes from another tab
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'demo_user') {
-        if (e.newValue) {
-          try {
-            setUser(JSON.parse(e.newValue));
-          } catch (err) {}
-        } else {
-          setUser(null);
-        }
+  // Demo login — no API calls, purely local demo data
+  const demoLogin = (username: string) => {
+    const demoUser = demoUsers[username];
+    if (!demoUser) {
+      throw new Error('Invalid demo identity handle');
+    }
+    setUser(demoUser);
+    setIsDemoMode(true);
+    localStorage.setItem('demo_mode', 'true');
+    localStorage.setItem('demo_user', JSON.stringify(demoUser));
+  };
+
+  const logout = async () => {
+    if (!isDemoMode) {
+      try {
+        await authService.logout();
+      } catch (error) {
+        // Ignore logout errors
       }
-    };
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
+    }
+    setUser(null);
+    setIsDemoMode(false);
+    localStorage.removeItem('demo_mode');
+    localStorage.removeItem('demo_user');
+  };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, login, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, isLoading, isDemoMode, login, demoLogin, logout }}>
       {children}
     </AuthContext.Provider>
   );
@@ -76,11 +101,14 @@ export function useAuth() {
 }
 
 export function ProtectedRoute({ children }: { children: JSX.Element }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
+  if (isLoading) {
+    return <div className="min-h-screen bg-background flex items-center justify-center font-mono text-sm text-text-muted">Loading profile...</div>;
+  }
+
   if (!isAuthenticated) {
-    // Redirect to login page and preserve the intended destination
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

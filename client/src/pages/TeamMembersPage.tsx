@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/app/auth/AuthContext';
 import { MemberTable } from '@/components/dashboard/MemberTable';
-import { usersResponse } from '@/constants/demoData';
+import { useTeamMembers } from '@/hooks/useTeamMembers';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
@@ -9,6 +9,7 @@ import Button from '@/components/shared/Button';
 export default function TeamMembersPage() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'LIST' | 'ADD'>('LIST');
+  const { data, isLoading, error } = useTeamMembers(user?.clientId);
 
   const canAdd = user?.role === 'super_admin' || user?.role === 'client_admin';
 
@@ -70,7 +71,13 @@ export default function TeamMembersPage() {
 
           <div className="p-0">
             {activeTab === 'LIST' ? (
-              <MemberTable members={usersResponse.data} />
+              isLoading ? (
+                <div className="flex h-48 items-center justify-center font-mono text-sm text-text-muted">Loading team members...</div>
+              ) : error || !data ? (
+                <div className="flex h-48 items-center justify-center font-mono text-sm text-accent">Error loading team members</div>
+              ) : (
+                <MemberTable members={data} />
+              )
             ) : (
               <div className="p-12">
                 <div className="max-w-2xl border border-border bg-surface-alt p-8">

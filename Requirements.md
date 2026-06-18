@@ -57,12 +57,10 @@ Create reusable infrastructure that future pages can leverage.
 
 ## New Requirements
 
-currently in login page by default user login details are filled. i dont want that.
-on live demo click redirect to login page with user details filled.
-on login click redirect to login page with no prefilled data.
+currently as soon as i login, i am seeing demo data in Organizations.
+also is it okay to show dashboard page (data related to api hits) to superadmin user ?
+see AUTH_AUTHORIZATION_GUIDE.md file for more information about user roles and their permissions.
 
-we will be heading towards integrating backend api for authentication.
-so on real user login , the pages should not show dummy data but real data from the backend for that user. this includes all the pages except for landing page which has static data.
-so we need a scalable and maintainable code structure.
+pages should be dynamically populated as per user role and permissions.
 
-make a dettailed implementation plan.
+make a detailed implementation plan.

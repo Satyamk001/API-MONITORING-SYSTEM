@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/app/auth/AuthContext';
 import { demoUsers } from '@/constants/demoData';
@@ -21,25 +21,37 @@ const PAYLOAD_BLOCKS = [
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const [searchParams] = useSearchParams();
+  const { login, demoLogin } = useAuth();
   
-  const [username, setUsername] = useState('admin_demo');
-  const [password, setPassword] = useState('supersecret123');
+  const isDemo = searchParams.get('demo') === 'true';
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (isDemo) {
+      setUsername('admin_demo');
+      setPassword('supersecret123');
+    }
+  }, [isDemo]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    // Demo validation
-    if (!demoUsers[username]) {
-      setError('Invalid identity handle or access secret');
-      return;
+    try {
+      if (isDemo) {
+        // Demo mode: no API calls, use local demo data
+        demoLogin(username);
+      } else {
+        // Real mode: hit the backend
+        await login(username, password);
+      }
+      navigate('/app/dashboard');
+    } catch (err: any) {
+      setError(err.message || 'Authentication failed');
     }
-
-    // Success
-    login(username);
-    navigate('/app/dashboard');
   };
 
   return (
