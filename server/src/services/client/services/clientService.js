@@ -125,6 +125,10 @@ export class ClientService {
                 throw new AppError("Access denied", 403)
             };
 
+            if (!(adminUser.role === APPLICATION_ROLES.SUPER_ADMIN || adminUser.role === APPLICATION_ROLES.CLIENT_ADMIN)) {
+                throw new AppError("Access denied - Only Super Admin and Client Admin can create users", 403)
+            };
+
             const { username, email, password, role = APPLICATION_ROLES.CLIENT_VIEWER } = userData;
 
             if (!isValidClientRole(role)) {

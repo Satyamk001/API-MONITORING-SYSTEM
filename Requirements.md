@@ -12,8 +12,6 @@ This is the foundation of a larger SaaS application that will eventually include
 - Dashboard
 - Event Monitoring
 - API Analytics
-- Schema Comparison
-- Data Visualization
 - User Management
 
 The codebase should therefore be structured as a scalable React application with reusable components, shared design tokens, and a consistent visual language that can be reused throughout future product phases.
@@ -58,3 +56,13 @@ Create reusable infrastructure that future pages can leverage.
 ✓ Sections separated by full-width 1px border-t border-border
 
 ## New Requirements
+
+currently in login page by default user login details are filled. i dont want that.
+on live demo click redirect to login page with user details filled.
+on login click redirect to login page with no prefilled data.
+
+we will be heading towards integrating backend api for authentication.
+so on real user login , the pages should not show dummy data but real data from the backend for that user. this includes all the pages except for landing page which has static data.
+so we need a scalable and maintainable code structure.
+
+make a dettailed implementation plan.

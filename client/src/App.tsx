@@ -1,5 +1,12 @@
 import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, ProtectedRoute } from '@/app/auth/AuthContext';
+import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import LoginPage from '@/pages/LoginPage';
+import DashboardPage from '@/pages/DashboardPage';
+import TeamMembersPage from '@/pages/TeamMembersPage';
+import OrganizationsPage from '@/pages/OrganizationsPage';
+import SettingsPage from '@/pages/SettingsPage';
 
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
 const ComingSoonPage = lazy(() => import('@/pages/ComingSoonPage'));
@@ -11,21 +18,37 @@ const AcceptableUsePage = lazy(() => import('@/pages/legal/AcceptableUsePage'));
 
 function App() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background" />}>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/dashboard" element={<ComingSoonPage title="Dashboard" />} />
-        <Route path="/events" element={<ComingSoonPage title="Events" />} />
-        <Route path="/analytics" element={<ComingSoonPage title="Analytics" />} />
-        <Route path="/billing" element={<ComingSoonPage title="Billing" />} />
-        <Route path="/docs" element={<DocsPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="/terms" element={<TermsPage />} />
-        <Route path="/dpa" element={<DpaPage />} />
-        <Route path="/acceptable-use" element={<AcceptableUsePage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
+    <AuthProvider>
+      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <Routes>
+          {/* Public Marketing Routes */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/docs" element={<DocsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/dpa" element={<DpaPage />} />
+          <Route path="/acceptable-use" element={<AcceptableUsePage />} />
+
+          {/* Auth */}
+          <Route path="/login" element={<LoginPage />} />
+
+          {/* Protected Dashboard Routes */}
+          <Route path="/app" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+            <Route index element={<Navigate to="/app/dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="team-members" element={<TeamMembersPage />} />
+            <Route path="organizations" element={<OrganizationsPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route path="live-traffic" element={<ComingSoonPage title="Live Traffic" />} />
+            <Route path="archive" element={<ComingSoonPage title="Archive" />} />
+            <Route path="documentation" element={<ComingSoonPage title="Documentation" />} />
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </AuthProvider>
   );
 }
 

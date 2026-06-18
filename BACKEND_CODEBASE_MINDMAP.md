@@ -447,6 +447,8 @@ This is the most important flow in the backend.
 
 ## 8. Auth Flow
 
+> **Note:** For a complete and highly detailed breakdown of Login/Logout flows, Registration, API Key management rules, and a comprehensive Role-to-Endpoint Permission Matrix, please refer to the `AUTH_AUTHORIZATION_GUIDE.md` file in the root folder.
+
 ```text
 Login request
   -> POST /api/auth/login
@@ -491,6 +493,7 @@ Admin creates client
 Admin creates client user
   -> ClientService.createClientUser()
   -> checks user can access client
+  -> checks role is super_admin or client_admin
   -> validates role
   -> UserRepository.create()
   -> MongoDB users collection

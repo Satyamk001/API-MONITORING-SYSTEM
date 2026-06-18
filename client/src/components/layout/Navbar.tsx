@@ -1,11 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Button from '@/components/shared/Button';
+import RequestAccessDialog from '@/components/shared/RequestAccessDialog';
 import { NAV_ITEMS } from '@/constants/navigation';
 
 function Navbar() {
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeHash, setActiveHash] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   useEffect(() => {
     const syncHash = () => setActiveHash(window.location.hash);
@@ -74,10 +78,10 @@ function Navbar() {
               Live
             </span>
           </div>
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
             Login
           </Button>
-          <Button variant="primary" size="sm" className="ml-4">
+          <Button variant="primary" size="sm" className="ml-4" onClick={() => setDialogOpen(true)}>
             Request Access
           </Button>
         </div>
@@ -153,10 +157,18 @@ function Navbar() {
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-3">
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
                   Login
                 </Button>
-                <Button variant="primary" size="sm" className="w-full">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => {
+                    setDialogOpen(true);
+                    setMobileOpen(false);
+                  }}
+                >
                   Request Access
                 </Button>
               </div>
@@ -164,6 +176,7 @@ function Navbar() {
           </motion.div>
         ) : null}
       </AnimatePresence>
+      <RequestAccessDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
     </header>
   );
 }

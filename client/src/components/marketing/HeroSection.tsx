@@ -1,7 +1,11 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, useMotionTemplate, useMotionValue, useSpring } from 'framer-motion';
+import { useAuth } from '@/app/auth/AuthContext';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import HeroDiagram from '@/components/diagrams/HeroDiagram';
 import Button from '@/components/shared/Button';
+import RequestAccessDialog from '@/components/shared/RequestAccessDialog';
 import SectionLabel from '@/components/shared/SectionLabel';
 import { CpuArchitecture } from '@/components/ui/cpu-architecture';
 
@@ -28,6 +32,9 @@ function PlayIcon() {
 }
 
 function HeroSection() {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [dialogOpen, setDialogOpen] = useState(false);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -98,7 +105,7 @@ function HeroSection() {
           <SectionLabel number="01" text="API MONITORING" />
         </RevealWrapper>
         {/* Giant CPU Architecture Background Pattern */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-[0.12]">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.12]">
           <div className="w-[150%] max-w-[1200px] md:w-full md:max-w-[800px]">
             <CpuArchitecture />
           </div>
@@ -126,8 +133,11 @@ function HeroSection() {
 
         <RevealWrapper delay={0.25}>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button variant="primary">Request Access</Button>
-            <Button variant="outline" icon={<PlayIcon />}>
+            <Button variant="primary" onClick={() => setDialogOpen(true)}>Request Access</Button>
+            <Button variant="outline" icon={<PlayIcon />} onClick={() => {
+              login('admin_demo');
+              navigate('/app/dashboard');
+            }}>
               Live Demo
             </Button>
           </div>
@@ -138,6 +148,7 @@ function HeroSection() {
       <div className="pointer-events-auto hidden min-w-0 w-[48%] items-center justify-end border-l border-border md:flex">
         <HeroDiagram />
       </div>
+      <RequestAccessDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
     </section>
   );
 }

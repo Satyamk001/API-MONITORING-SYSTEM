@@ -1,0 +1,115 @@
+import { useState } from 'react';
+import { useAuth } from '@/app/auth/AuthContext';
+import { MemberTable } from '@/components/dashboard/MemberTable';
+import { usersResponse } from '@/constants/demoData';
+import SectionLabel from '@/components/shared/SectionLabel';
+import RevealWrapper from '@/components/animations/RevealWrapper';
+import Button from '@/components/shared/Button';
+
+export default function TeamMembersPage() {
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<'LIST' | 'ADD'>('LIST');
+
+  const canAdd = user?.role === 'super_admin' || user?.role === 'client_admin';
+
+  return (
+    <div className="space-y-12 pb-12">
+      {/* Header */}
+      <RevealWrapper>
+        <div>
+          <SectionLabel number="05" text="ACCESS CONTROL" />
+          <div className="font-display text-5xl font-extrabold uppercase leading-[0.8] xl:text-6xl mb-4">
+            <div className="text-text-primary">Team</div>
+            <div className="text-text-secondary">Management<span className="text-accent">.</span></div>
+          </div>
+          <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
+            Search and manage existing team members and their roles.
+          </p>
+        </div>
+      </RevealWrapper>
+
+      <RevealWrapper delay={0.2}>
+        <div className="border border-border bg-surface">
+          {/* Header Tabs with Dark Panel Style */}
+          <div className="flex border-b border-border bg-dark-panel">
+            <button
+              onClick={() => setActiveTab('LIST')}
+              className={`flex flex-1 items-center justify-center gap-3 px-6 py-4 font-mono text-[10px] uppercase tracking-widest transition-colors ${
+                activeTab === 'LIST'
+                  ? 'bg-accent text-white font-bold'
+                  : 'text-dark-panel-text hover:bg-surface-alt hover:text-text-primary'
+              }`}
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              Identity Registry
+            </button>
+            {canAdd && (
+              <button
+                onClick={() => setActiveTab('ADD')}
+                className={`flex flex-1 items-center justify-center gap-3 px-6 py-4 font-mono text-[10px] uppercase tracking-widest transition-colors ${
+                  activeTab === 'ADD'
+                    ? 'bg-accent text-white font-bold'
+                    : 'text-dark-panel-text hover:bg-surface-alt hover:text-text-primary border-l border-dark-panel-border'
+                }`}
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="8.5" cy="7" r="4" />
+                  <line x1="20" y1="8" x2="20" y2="14" />
+                  <line x1="23" y1="11" x2="17" y2="11" />
+                </svg>
+                Provision Member
+              </button>
+            )}
+          </div>
+
+          <div className="p-0">
+            {activeTab === 'LIST' ? (
+              <MemberTable members={usersResponse.data} />
+            ) : (
+              <div className="p-12">
+                <div className="max-w-2xl border border-border bg-surface-alt p-8">
+                  <div className="flex items-center gap-2 mb-8 border-b border-border pb-4">
+                    <span className="h-2 w-2 bg-accent" />
+                    <h3 className="font-mono text-[10px] uppercase tracking-widest text-text-primary font-bold">Initialize New Identity</h3>
+                  </div>
+                  
+                  <form className="space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div>
+                        <label className="mb-3 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Identity Handle</label>
+                        <input type="text" className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors" />
+                      </div>
+                      <div>
+                        <label className="mb-3 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Email Address</label>
+                        <input type="email" className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="mb-3 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Access Level Assignment</label>
+                      <select className="w-full border border-border bg-background px-4 py-3 font-mono text-[10px] uppercase tracking-widest outline-none focus:border-text-primary appearance-none transition-colors">
+                        <option value="client_viewer">CLIENT VIEWER (Read Only)</option>
+                        <option value="client_admin">CLIENT ADMIN (Manage Org)</option>
+                      </select>
+                    </div>
+                    
+                    <div className="pt-4 border-t border-border">
+                      <Button variant="primary" className="w-full sm:w-auto">
+                        Provision Identity →
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </RevealWrapper>
+    </div>
+  );
+}
