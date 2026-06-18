@@ -134,3 +134,13 @@ export function RoleGate({ allowedRoles, children, fallback = null }: RoleGatePr
 
   return <>{children}</>;
 }
+
+export function RoleRoute({ allowedRoles, children }: { allowedRoles: Array<'super_admin' | 'client_admin' | 'client_viewer'>; children: JSX.Element }) {
+  const { user } = useAuth();
+
+  if (!user || !allowedRoles.includes(user.role)) {
+    return <Navigate to="/app/dashboard" replace />;
+  }
+
+  return children;
+}

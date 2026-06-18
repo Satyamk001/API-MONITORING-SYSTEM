@@ -1,34 +1,37 @@
-import { apiClient, ApiError } from '@/lib/apiClient';
-import { ApiResponse, LoginResponseData, ClientData, usersResponse, clientsResponse } from '@/constants/demoData';
+import { apiClient } from '@/lib/apiClient';
+import { ApiResponse, LoginResponseData, ClientData } from '@/constants/demoData';
 
 export const clientService = {
   async getClients(): Promise<ApiResponse<ClientData[]>> {
-    try {
-      // NOTE: Backend endpoint does not exist yet. Using demo data unconditionally for now.
-      // return await apiClient<ClientData[]>('/api/admin/clients', { method: 'GET' });
-      await new Promise(resolve => setTimeout(resolve, 500));
-      return clientsResponse;
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 0) {
-        console.warn('Backend unreachable. Falling back to demo mode for clients.');
-        return clientsResponse;
-      }
-      throw error;
-    }
+    return await apiClient<ClientData[]>('/api/admin/clients', { method: 'GET' });
   },
 
   async getClientUsers(clientId: string): Promise<ApiResponse<LoginResponseData[]>> {
-    try {
-      // NOTE: Backend endpoint does not exist yet for list users. Using demo data unconditionally for now.
-      // return await apiClient<LoginResponseData[]>(`/api/admin/clients/${clientId}/users`, { method: 'GET' });
-      await new Promise(resolve => setTimeout(resolve, 500));
-      return usersResponse;
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 0) {
-        console.warn('Backend unreachable. Falling back to demo mode for users.');
-        return usersResponse;
-      }
-      throw error;
-    }
+    return await apiClient<LoginResponseData[]>(`/api/admin/clients/${clientId}/users`, { method: 'GET' });
+  },
+
+  async createClient(data: { name: string; email: string; description?: string; website?: string }): Promise<ApiResponse<ClientData>> {
+    return await apiClient<ClientData>('/api/admin/clients/onboard', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  async createClientUser(clientId: string, data: { username: string; email: string; password: string; role?: string }): Promise<ApiResponse<LoginResponseData>> {
+    return await apiClient<LoginResponseData>(`/api/admin/clients/${clientId}/users`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  async getApiKeys(clientId: string): Promise<ApiResponse<any[]>> {
+    return await apiClient<any[]>(`/api/admin/clients/${clientId}/api/keys`, { method: 'GET' });
+  },
+
+  async createApiKey(clientId: string, data: { name: string; environment?: string; description?: string }): Promise<ApiResponse<any>> {
+    return await apiClient<any>(`/api/admin/clients/${clientId}/api/keys`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   },
 };

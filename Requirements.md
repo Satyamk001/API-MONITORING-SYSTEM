@@ -57,10 +57,24 @@ Create reusable infrastructure that future pages can leverage.
 
 ## New Requirements
 
-currently as soon as i login, i am seeing demo data in Organizations.
-also is it okay to show dashboard page (data related to api hits) to superadmin user ?
-see AUTH_AUTHORIZATION_GUIDE.md file for more information about user roles and their permissions.
+super_admin:
+  Organizations (list) → "+ New Org" button (creates org)
+       ↓
+  Click "Manage →" on any org
+       ↓
+  Org Detail Page (4 tabs):
+    • Users — view all users for this org
+    • + Add User — create client_admin/client_viewer
+    • API Keys — view all keys for this org
+    • + Add Key — generate new API key (shown once)
+client_admin:
+  Team Members → Identity Registry (view members)
+       ↓
+  "Provision Member" tab → create client_admin/client_viewer for their org
+make sure to follow multi-tendency
 
-pages should be dynamically populated as per user role and permissions.
+see this for reference
+D:\Satyam (CE00172125)\learn\api_monitoring\API-Monitoring-System\BACKEND_CODEBASE_MINDMAP.md
+D:\Satyam (CE00172125)\learn\api_monitoring\API-Monitoring-System\AUTH_AUTHORIZATION_GUIDE.md
 
 make a detailed implementation plan.

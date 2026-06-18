@@ -291,4 +291,58 @@ export class ClientService {
             throw error;
         }
     }
+
+    /**
+     * Get all clients (super_admin only)
+     * @param {Object} user - The requesting user
+     * @returns {Array} - List of all client organizations
+     */
+    async getClients(user) {
+        try {
+            if (user.role !== APPLICATION_ROLES.SUPER_ADMIN) {
+                throw new AppError("Access denied - Only Super Admin can list all clients", 403);
+            }
+
+            const clients = await this.clientRepository.find({}, { sort: { createdAt: -1 } });
+
+            logger.info("Clients retrieved", { count: clients.length, requestedBy: user.userId });
+
+            return clients;
+        } catch (error) {
+            logger.error("Error getting clients:", error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get all users for a specific client
+     * @param {String} clientId - The client ID
+     * @param {Object} user - The requesting user
+     * @returns {Array} - List of users for the client
+     */
+    async getClientUsers(clientId, user) {
+        try {
+            if (!this.canUserAccessClient(user, clientId)) {
+                throw new AppError("Access denied", 403);
+            }
+
+            if (!(user.role === APPLICATION_ROLES.SUPER_ADMIN || user.role === APPLICATION_ROLES.CLIENT_ADMIN)) {
+                throw new AppError("Access denied - Only Super Admin and Client Admin can view users", 403);
+            }
+
+            const client = await this.clientRepository.findById(clientId);
+            if (!client) {
+                throw new AppError("Client not found", 404);
+            }
+
+            const users = await this.userRepository.findByClientId(clientId);
+
+            logger.info("Client users retrieved", { clientId, count: users.length, requestedBy: user.userId });
+
+            return users;
+        } catch (error) {
+            logger.error("Error getting client users:", error);
+            throw error;
+        }
+    }
 }

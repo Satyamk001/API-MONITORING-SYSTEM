@@ -591,7 +591,7 @@ I would add health checks for consumer readiness, centralize secrets management,
 
 ## 15. Common Interview Deep Dives
 
-### Q: Explain idempotency in this system.
+### Q: Explain idempotency in this system
 
 **Strong answer:**
 
@@ -690,4 +690,3 @@ Run multiple API server instances and multiple consumer instances, monitor Rabbi
 **What is the safest way to discuss future improvements?**
 
 Say: "Currently the repo does X. In production, I would improve it by adding Y because Z."
-

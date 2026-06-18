@@ -1,11 +1,12 @@
 import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider, ProtectedRoute } from '@/app/auth/AuthContext';
+import { AuthProvider, ProtectedRoute, RoleRoute } from '@/app/auth/AuthContext';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import LoginPage from '@/pages/LoginPage';
 import DashboardPage from '@/pages/DashboardPage';
 import TeamMembersPage from '@/pages/TeamMembersPage';
 import OrganizationsPage from '@/pages/OrganizationsPage';
+import OrgDetailPage from '@/pages/OrgDetailPage';
 import SettingsPage from '@/pages/SettingsPage';
 
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
@@ -36,9 +37,10 @@ function App() {
           <Route path="/app" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
             <Route index element={<Navigate to="/app/dashboard" replace />} />
             <Route path="dashboard" element={<DashboardPage />} />
-            <Route path="team-members" element={<TeamMembersPage />} />
-            <Route path="organizations" element={<OrganizationsPage />} />
-            <Route path="settings" element={<SettingsPage />} />
+            <Route path="team-members" element={<RoleRoute allowedRoles={['client_admin']}><TeamMembersPage /></RoleRoute>} />
+            <Route path="organizations" element={<RoleRoute allowedRoles={['super_admin']}><OrganizationsPage /></RoleRoute>} />
+            <Route path="organizations/:orgId" element={<RoleRoute allowedRoles={['super_admin']}><OrgDetailPage /></RoleRoute>} />
+            <Route path="settings" element={<RoleRoute allowedRoles={['super_admin']}><SettingsPage /></RoleRoute>} />
             <Route path="live-traffic" element={<ComingSoonPage title="Live Traffic" />} />
             <Route path="archive" element={<ComingSoonPage title="Archive" />} />
             <Route path="documentation" element={<ComingSoonPage title="Documentation" />} />

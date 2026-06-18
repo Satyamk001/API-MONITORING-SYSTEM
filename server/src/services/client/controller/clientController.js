@@ -98,4 +98,37 @@ export class ClientController {
             next(error)
         }
     }
+
+    /**
+     * Get all clients (super_admin only)
+     * @param {Request} req - Express request object
+     * @param {Response} res - Express response object
+     * @param {Function} next - Express next function for error handling
+     * @returns {Promise<Response>} - JSON response with list of clients
+     */
+    async getClients(req, res, next) {
+        try {
+            const clients = await this.clientService.getClients(req.user)
+            return res.status(200).json(ResponseFormatter.success(clients, "Clients retrieved successfully", 200))
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    /**
+     * Get all users for a specific client
+     * @param {Request} req - Express request object
+     * @param {Response} res - Express response object
+     * @param {Function} next - Express next function for error handling
+     * @returns {Promise<Response>} - JSON response with list of users for the client
+     */
+    async getClientUsers(req, res, next) {
+        try {
+            const { clientId } = req.params;
+            const users = await this.clientService.getClientUsers(clientId, req.user)
+            return res.status(200).json(ResponseFormatter.success(users, "Client users retrieved successfully", 200))
+        } catch (error) {
+            next(error)
+        }
+    }
 }

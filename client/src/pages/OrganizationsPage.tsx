@@ -1,11 +1,43 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { RoleGate } from '@/app/auth/AuthContext';
 import { useOrganizations } from '@/hooks/useOrganizations';
+import { clientService } from '@/services/clientService';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
 
 export default function OrganizationsPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: orgs, isLoading, error } = useOrganizations();
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [formData, setFormData] = useState({ name: '', email: '', description: '', website: '' });
+  const [formError, setFormError] = useState('');
+
+  const createMutation = useMutation({
+    mutationFn: () => clientService.createClient(formData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      setShowCreateForm(false);
+      setFormData({ name: '', email: '', description: '', website: '' });
+      setFormError('');
+    },
+    onError: (err: any) => {
+      setFormError(err.message || 'Failed to create organization');
+    },
+  });
+
+  const handleCreateSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name.trim() || !formData.email.trim()) {
+      setFormError('Organization name and email are required');
+      return;
+    }
+    setFormError('');
+    createMutation.mutate();
+  };
 
   return (
     <RoleGate allowedRoles={['super_admin']} fallback={<div className="font-mono text-xs uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-4">Access Denied: Root Privilege Required</div>}>
@@ -37,17 +69,89 @@ export default function OrganizationsPage() {
                   TOTAL ORGS: {orgs?.length || 0}
                 </span>
                 <div className="w-px h-4 bg-dark-panel-border" />
-                <Button variant="primary" size="sm" className="h-8">
-                  + New Org
+                <Button variant="primary" size="sm" className="h-8" onClick={() => setShowCreateForm(!showCreateForm)}>
+                  {showCreateForm ? '✕ Cancel' : '+ New Org'}
                 </Button>
               </div>
             </div>
 
+            {/* Create Form */}
+            {showCreateForm && (
+              <div className="border-b border-border bg-surface-alt p-8">
+                <div className="max-w-3xl">
+                  <div className="flex items-center gap-2 mb-6 border-b border-border pb-4">
+                    <span className="h-2 w-2 bg-accent" />
+                    <h3 className="font-mono text-[10px] uppercase tracking-widest text-text-primary font-bold">Onboard New Client Organization</h3>
+                  </div>
+
+                  <form onSubmit={handleCreateSubmit} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Organization Name *</label>
+                        <input
+                          type="text"
+                          value={formData.name}
+                          onChange={e => setFormData(p => ({ ...p, name: e.target.value }))}
+                          placeholder="Acme Corp"
+                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Contact Email *</label>
+                        <input
+                          type="email"
+                          value={formData.email}
+                          onChange={e => setFormData(p => ({ ...p, email: e.target.value }))}
+                          placeholder="admin@acme.com"
+                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Website</label>
+                        <input
+                          type="url"
+                          value={formData.website}
+                          onChange={e => setFormData(p => ({ ...p, website: e.target.value }))}
+                          placeholder="https://acme.com"
+                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Description</label>
+                        <input
+                          type="text"
+                          value={formData.description}
+                          onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
+                          placeholder="Enterprise monitoring client"
+                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
+                        />
+                      </div>
+                    </div>
+
+                    {formError && (
+                      <div className="font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">
+                        {formError}
+                      </div>
+                    )}
+
+                    <div className="pt-2 border-t border-border">
+                      <Button variant="primary" className="w-full sm:w-auto" disabled={createMutation.isPending}>
+                        {createMutation.isPending ? 'Creating...' : 'Onboard Organization →'}
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Table */}
             <div className="overflow-x-auto min-h-[400px]">
               {isLoading ? (
                 <div className="flex h-64 items-center justify-center font-mono text-sm text-text-muted">Loading organizations...</div>
               ) : error || !orgs ? (
                 <div className="flex h-64 items-center justify-center font-mono text-sm text-accent">Error loading organizations</div>
+              ) : orgs.length === 0 ? (
+                <div className="flex h-64 items-center justify-center font-mono text-sm text-text-muted">No organizations onboarded yet. Click "+ New Org" to get started.</div>
               ) : (
               <table className="w-full text-left">
                 <thead>
@@ -72,7 +176,7 @@ export default function OrganizationsPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="font-mono text-[10px] text-text-primary font-bold">{org.settings.dataRetentionDays}</span>
+                        <span className="font-mono text-[10px] text-text-primary font-bold">{org.settings?.dataRetentionDays || 30}</span>
                         <span className="ml-1 font-mono text-[8px] uppercase tracking-widest text-text-muted">DAYS</span>
                       </td>
                       <td className="px-6 py-4 text-center">
@@ -85,8 +189,11 @@ export default function OrganizationsPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <button className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-text-primary transition-colors">
-                          Configure →
+                        <button
+                          onClick={() => navigate(`/app/organizations/${org._id}`)}
+                          className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-accent transition-colors"
+                        >
+                          Manage →
                         </button>
                       </td>
                     </tr>

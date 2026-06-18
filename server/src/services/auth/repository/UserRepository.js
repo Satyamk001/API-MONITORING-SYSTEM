@@ -98,6 +98,21 @@ class MongoUserRepository extends BaseRepository {
             throw error;
         }
     }
+
+    /**
+     * Finds all active users belonging to a specific client.
+     * @param {string} clientId - The client ID to filter users by.
+     * @returns {Promise<Array>} - Returns an array of user objects.
+     */
+    async findByClientId(clientId) {
+        try {
+            const users = await this.model.find({ clientId, isActive: true }).select("-password")
+            return users
+        } catch (error) {
+            logger.error("Error finding users by clientId", error)
+            throw error;
+        }
+    }
 }
 
 export default new MongoUserRepository()

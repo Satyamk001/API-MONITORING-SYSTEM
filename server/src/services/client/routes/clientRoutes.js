@@ -11,8 +11,14 @@ const { clientController } = clientDependencies.controller
 // Apply authentication middleware to all routes in this router
 router.use(authenticate);
 
+// List all clients (super_admin only)
+router.get("/admin/clients", (req, res, next) => clientController.getClients(req, res, next))
+
 // Onboard a new client
 router.post("/admin/clients/onboard", (req, res, next) => clientController.createClient(req, res, next))
+
+// List users for a client
+router.get("/admin/clients/:clientId/users", (req, res, next) => clientController.getClientUsers(req, res, next))
 
 // Create a user for a client
 router.post("/admin/clients/:clientId/users", (req, res, next) => clientController.createClientUser(req, res, next))

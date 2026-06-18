@@ -1,17 +1,48 @@
 import { useState } from 'react';
 import { useAuth } from '@/app/auth/AuthContext';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MemberTable } from '@/components/dashboard/MemberTable';
 import { useTeamMembers } from '@/hooks/useTeamMembers';
+import { clientService } from '@/services/clientService';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
 
 export default function TeamMembersPage() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'LIST' | 'ADD'>('LIST');
   const { data, isLoading, error } = useTeamMembers(user?.clientId);
 
-  const canAdd = user?.role === 'super_admin' || user?.role === 'client_admin';
+  const canAdd = user?.role === 'client_admin';
+
+  // Form state
+  const [formData, setFormData] = useState({ username: '', email: '', password: '', role: 'client_viewer' });
+  const [formError, setFormError] = useState('');
+
+  const createMutation = useMutation({
+    mutationFn: () => {
+      if (!user?.clientId) throw new Error('Client ID not found');
+      return clientService.createClientUser(user.clientId, formData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['teamMembers', user?.clientId] });
+      setActiveTab('LIST');
+      setFormData({ username: '', email: '', password: '', role: 'client_viewer' });
+      setFormError('');
+    },
+    onError: (err: any) => setFormError(err.message || 'Failed to provision member'),
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.username.trim() || !formData.email.trim() || !formData.password.trim()) {
+      setFormError('Username, email, and password are required');
+      return;
+    }
+    setFormError('');
+    createMutation.mutate();
+  };
 
   return (
     <div className="space-y-12 pb-12">
@@ -75,6 +106,8 @@ export default function TeamMembersPage() {
                 <div className="flex h-48 items-center justify-center font-mono text-sm text-text-muted">Loading team members...</div>
               ) : error || !data ? (
                 <div className="flex h-48 items-center justify-center font-mono text-sm text-accent">Error loading team members</div>
+              ) : data.length === 0 ? (
+                <div className="flex h-48 items-center justify-center font-mono text-sm text-text-muted">No team members found. Click "Provision Member" to add one.</div>
               ) : (
                 <MemberTable members={data} />
               )
@@ -86,28 +119,58 @@ export default function TeamMembersPage() {
                     <h3 className="font-mono text-[10px] uppercase tracking-widest text-text-primary font-bold">Initialize New Identity</h3>
                   </div>
                   
-                  <form className="space-y-8">
+                  <form onSubmit={handleSubmit} className="space-y-8">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div>
-                        <label className="mb-3 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Identity Handle</label>
-                        <input type="text" className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors" />
+                        <label className="mb-3 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Identity Handle *</label>
+                        <input
+                          type="text"
+                          value={formData.username}
+                          onChange={e => setFormData(p => ({ ...p, username: e.target.value }))}
+                          placeholder="john_doe"
+                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
+                        />
                       </div>
                       <div>
-                        <label className="mb-3 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Email Address</label>
-                        <input type="email" className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors" />
+                        <label className="mb-3 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Email Address *</label>
+                        <input
+                          type="email"
+                          value={formData.email}
+                          onChange={e => setFormData(p => ({ ...p, email: e.target.value }))}
+                          placeholder="john@company.com"
+                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-3 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Access Secret *</label>
+                        <input
+                          type="password"
+                          value={formData.password}
+                          onChange={e => setFormData(p => ({ ...p, password: e.target.value }))}
+                          placeholder="••••••••"
+                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-3 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Access Level Assignment</label>
+                        <select
+                          value={formData.role}
+                          onChange={e => setFormData(p => ({ ...p, role: e.target.value }))}
+                          className="w-full border border-border bg-background px-4 py-3 font-mono text-[10px] uppercase tracking-widest outline-none focus:border-text-primary appearance-none transition-colors"
+                        >
+                          <option value="client_viewer">CLIENT VIEWER (Read Only)</option>
+                          <option value="client_admin">CLIENT ADMIN (Manage Org)</option>
+                        </select>
                       </div>
                     </div>
-                    <div>
-                      <label className="mb-3 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Access Level Assignment</label>
-                      <select className="w-full border border-border bg-background px-4 py-3 font-mono text-[10px] uppercase tracking-widest outline-none focus:border-text-primary appearance-none transition-colors">
-                        <option value="client_viewer">CLIENT VIEWER (Read Only)</option>
-                        <option value="client_admin">CLIENT ADMIN (Manage Org)</option>
-                      </select>
-                    </div>
+
+                    {formError && (
+                      <div className="font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">{formError}</div>
+                    )}
                     
                     <div className="pt-4 border-t border-border">
-                      <Button variant="primary" className="w-full sm:w-auto">
-                        Provision Identity →
+                      <Button variant="primary" className="w-full sm:w-auto" disabled={createMutation.isPending}>
+                        {createMutation.isPending ? 'Provisioning...' : 'Provision Identity →'}
                       </Button>
                     </div>
                   </form>
