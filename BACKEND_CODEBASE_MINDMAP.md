@@ -1,4 +1,4 @@
-# Backend Codebase Mindmap
+# Backend Codebase Mindmap 
 
 This file explains the backend of the API Monitoring System in one place.
 Read it from top to bottom if you are new to the project.
