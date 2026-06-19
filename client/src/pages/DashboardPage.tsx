@@ -1,10 +1,13 @@
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { BarChart } from '@/components/dashboard/BarChart';
 import { EndpointTable } from '@/components/dashboard/EndpointTable';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import { useDashboard } from '@/hooks/useDashboard';
+import { useAuth } from '@/app/auth/AuthContext';
+import { useOrganizations } from '@/hooks/useOrganizations';
+import { useOrgDetails } from '@/hooks/useOrgDetails';
 
 function Sparkline({ values, color = 'stroke-accent' }: { values: number[], color?: string }) {
   const max = Math.max(...values);
@@ -28,8 +31,70 @@ function Sparkline({ values, color = 'stroke-accent' }: { values: number[], colo
   );
 }
 
+function OrgSelector({ selectedClientId, onSelect }: { selectedClientId: string | undefined; onSelect: (id: string | undefined) => void }) {
+  const { data: orgs } = useOrganizations();
+
+  return (
+    <div className="flex items-center gap-4 border border-border bg-dark-panel px-5 py-3 mb-8">
+      <span className="font-mono text-[9px] uppercase tracking-widest text-dark-panel-text">
+        FILTER // ORGANIZATION
+      </span>
+      <div className="w-px h-4 bg-dark-panel-border" />
+      <select
+        value={selectedClientId || ''}
+        onChange={e => onSelect(e.target.value || undefined)}
+        className="flex-1 max-w-xs border border-dark-panel-border bg-dark-panel px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-dark-panel-text outline-none focus:border-accent appearance-none transition-colors"
+      >
+        <option value="">ALL ORGANIZATIONS</option>
+        {orgs?.map(org => (
+          <option key={org._id} value={org._id}>{org.name}</option>
+        ))}
+      </select>
+      {selectedClientId && (
+        <button
+          onClick={() => onSelect(undefined)}
+          className="font-mono text-[9px] uppercase tracking-widest text-accent hover:text-text-primary transition-colors"
+        >
+          Clear
+        </button>
+      )}
+    </div>
+  );
+}
+
+function OrgContextBanner({ clientId }: { clientId: string }) {
+  const { data: org } = useOrgDetails(clientId);
+
+  return (
+    <div className="flex items-center gap-4 border border-border bg-dark-panel px-5 py-3 mb-8">
+      <span className="relative flex h-1.5 w-1.5">
+        <span className="absolute inline-flex h-full w-full animate-ping bg-accent opacity-75" />
+        <span className="relative inline-flex h-1.5 w-1.5 bg-accent" />
+      </span>
+      <span className="font-mono text-[9px] uppercase tracking-widest text-dark-panel-text">
+        ORG: <span className="text-accent font-bold">{org?.name || '...'}</span>
+      </span>
+      {org?.slug && (
+        <>
+          <div className="w-px h-4 bg-dark-panel-border" />
+          <span className="font-mono text-[8px] uppercase tracking-widest text-dark-panel-text opacity-50">
+            /{org.slug}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function DashboardPage() {
-  const { data, isLoading, error } = useDashboard();
+  const { user } = useAuth();
+  const isSuperAdmin = user?.role === 'super_admin';
+  const isClientUser = user?.role === 'client_admin' || user?.role === 'client_viewer';
+
+  const [selectedClientId, setSelectedClientId] = useState<string | undefined>(undefined);
+
+  const dashboardClientId = isSuperAdmin ? selectedClientId : undefined;
+  const { data, isLoading, error } = useDashboard(dashboardClientId);
 
   if (isLoading) {
     return <div className="flex h-64 items-center justify-center font-mono text-sm text-text-muted">Loading telemetry data...</div>;
@@ -43,7 +108,6 @@ export default function DashboardPage() {
   const recentActitivy = data.recentActitivy || [];
   const topEndpoints = data.topEndpoints || [];
 
-  // Generate some fake sparkline data for the demo cards based on the recentActivity
   const successHistory = recentActitivy.map(a => a.totalHits).slice(-15);
   const errorHistory = recentActitivy.map(a => a.errorHits).slice(-15);
 
@@ -62,6 +126,20 @@ export default function DashboardPage() {
           </p>
         </div>
       </RevealWrapper>
+
+      {/* Org Selector for super_admin */}
+      {isSuperAdmin && (
+        <RevealWrapper delay={0.05}>
+          <OrgSelector selectedClientId={selectedClientId} onSelect={setSelectedClientId} />
+        </RevealWrapper>
+      )}
+
+      {/* Org Context for client users */}
+      {isClientUser && user?.clientId && (
+        <RevealWrapper delay={0.05}>
+          <OrgContextBanner clientId={user.clientId} />
+        </RevealWrapper>
+      )}
 
       {/* Top Stats */}
       <RevealWrapper delay={0.1}>

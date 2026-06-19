@@ -115,6 +115,16 @@ export class ClientController {
         }
     }
 
+    async getClientById(req, res, next) {
+        try {
+            const { clientId } = req.params;
+            const client = await this.clientService.getClientById(clientId, req.user);
+            return res.status(200).json(ResponseFormatter.success(client, "Client retrieved successfully", 200));
+        } catch (error) {
+            next(error);
+        }
+    }
+
     /**
      * Get all users for a specific client
      * @param {Request} req - Express request object

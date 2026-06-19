@@ -6,6 +6,10 @@ export const clientService = {
     return await apiClient<ClientData[]>('/api/admin/clients', { method: 'GET' });
   },
 
+  async getClient(clientId: string): Promise<ApiResponse<ClientData>> {
+    return await apiClient<ClientData>(`/api/admin/clients/${clientId}`, { method: 'GET' });
+  },
+
   async getClientUsers(clientId: string): Promise<ApiResponse<LoginResponseData[]>> {
     return await apiClient<LoginResponseData[]>(`/api/admin/clients/${clientId}/users`, { method: 'GET' });
   },

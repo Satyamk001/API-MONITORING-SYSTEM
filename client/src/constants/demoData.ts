@@ -79,6 +79,18 @@ export interface ClientData {
   updatedAt: string;
 }
 
+export interface ApiKeyData {
+  _id: string;
+  keyId: string;
+  name: string;
+  environment: string;
+  description: string;
+  clientId: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // Demo Users
 export const demoUsers: Record<string, LoginResponseData> = {
   admin_demo: {
@@ -273,3 +285,43 @@ export const dashboardResponse = createResponse<DashboardResponseData>({
   ],
   recentActitivy: generateTimeSeries()
 });
+
+export const demoApiKeysResponse = createResponse<ApiKeyData[]>([
+  {
+    _id: "60d5ec49b392d700153ed900",
+    keyId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    name: "Production Ingestion",
+    environment: "production",
+    description: "Primary production API key for telemetry ingestion",
+    clientId: "60d5ec49b392d700153ed888",
+    isActive: true,
+    createdAt: "2026-01-15T00:00:00.000Z",
+    updatedAt: "2026-06-18T00:00:00.000Z"
+  },
+  {
+    _id: "60d5ec49b392d700153ed901",
+    keyId: "f1e2d3c4-b5a6-0987-dcba-fe9876543210",
+    name: "Staging Environment",
+    environment: "staging",
+    description: "Staging environment testing key",
+    clientId: "60d5ec49b392d700153ed888",
+    isActive: true,
+    createdAt: "2026-03-01T00:00:00.000Z",
+    updatedAt: "2026-06-18T00:00:00.000Z"
+  },
+  {
+    _id: "60d5ec49b392d700153ed902",
+    keyId: "11223344-5566-7788-99aa-bbccddeeff00",
+    name: "Legacy Key (Deprecated)",
+    environment: "production",
+    description: "Old production key — scheduled for rotation",
+    clientId: "60d5ec49b392d700153ed888",
+    isActive: false,
+    createdAt: "2026-01-05T00:00:00.000Z",
+    updatedAt: "2026-04-10T00:00:00.000Z"
+  }
+]);
+
+export const demoOrgDetailResponse = createResponse<ClientData>(
+  clientsResponse.data[0]
+);

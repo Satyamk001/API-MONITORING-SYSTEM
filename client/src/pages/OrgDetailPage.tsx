@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthContext';
 import { clientService } from '@/services/clientService';
+import { usersResponse, demoApiKeysResponse } from '@/constants/demoData';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
@@ -31,10 +32,11 @@ export default function OrgDetailPage() {
     queryKey: ['orgUsers', orgId],
     queryFn: async () => {
       if (!orgId) throw new Error('Org ID required');
+      if (isDemoMode) return usersResponse.data;
       const res = await clientService.getClientUsers(orgId);
       return res.data;
     },
-    enabled: !!orgId && !isDemoMode,
+    enabled: !!orgId,
   });
 
   // Fetch API keys
@@ -42,10 +44,11 @@ export default function OrgDetailPage() {
     queryKey: ['orgApiKeys', orgId],
     queryFn: async () => {
       if (!orgId) throw new Error('Org ID required');
+      if (isDemoMode) return demoApiKeysResponse.data;
       const res = await clientService.getApiKeys(orgId);
       return res.data;
     },
-    enabled: !!orgId && !isDemoMode,
+    enabled: !!orgId,
   });
 
   // Create user mutation
@@ -211,7 +214,7 @@ export default function OrgDetailPage() {
                       <div className="font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">{userFormError}</div>
                     )}
                     <div className="pt-4 border-t border-border">
-                      <Button variant="primary" className="w-full sm:w-auto" disabled={createUserMutation.isPending}>
+                      <Button type="submit" variant="primary" className="w-full sm:w-auto" disabled={createUserMutation.isPending}>
                         {createUserMutation.isPending ? 'Creating...' : 'Provision Identity →'}
                       </Button>
                     </div>
@@ -320,7 +323,7 @@ export default function OrgDetailPage() {
                       <div className="font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">{keyFormError}</div>
                     )}
                     <div className="pt-4 border-t border-border">
-                      <Button variant="primary" className="w-full sm:w-auto" disabled={createKeyMutation.isPending}>
+                      <Button type="submit" variant="primary" className="w-full sm:w-auto" disabled={createKeyMutation.isPending}>
                         {createKeyMutation.isPending ? 'Generating...' : 'Generate Key →'}
                       </Button>
                     </div>

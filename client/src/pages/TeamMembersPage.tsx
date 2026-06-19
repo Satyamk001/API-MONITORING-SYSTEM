@@ -169,7 +169,7 @@ export default function TeamMembersPage() {
                     )}
                     
                     <div className="pt-4 border-t border-border">
-                      <Button variant="primary" className="w-full sm:w-auto" disabled={createMutation.isPending}>
+                      <Button type="submit" variant="primary" className="w-full sm:w-auto" disabled={createMutation.isPending}>
                         {createMutation.isPending ? 'Provisioning...' : 'Provision Identity →'}
                       </Button>
                     </div>

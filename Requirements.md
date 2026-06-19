@@ -57,26 +57,30 @@ Create reusable infrastructure that future pages can leverage.
 
 ## New Requirements
 
-make sure that frontend has this features
+1. The **"Onboard Organization"** button in the **"Add New"** section is currently not functioning and needs to be fixed.
 
-super_admin:
-  Organizations (list) → "+ New Org" button (creates org)
-       ↓
-  Click "Manage →" on any org
-       ↓
-  Org Detail Page (4 tabs):
-    • Users — view all users for this org
-    • + Add User — create client_admin/client_viewer
-    • API Keys — view all keys for this org
-    • + Add Key — generate new API key (shown once)
-client_admin:
-  Team Members → Identity Registry (view members)
-       ↓
-  "Provision Member" tab → create client_admin/client_viewer for their org
+2. The current **New Organization form UI** is not satisfactory and should be redesigned.
 
-  Org Dashboard (metrics, logs, API keys, settings)
+### Desired Behavior
 
-make sure to follow multi-tendency
+- Instead of opening as a centered form/page, the **New Organization form should open inside a slide-in modal (drawer)**.
+- The modal should have a height and width similar to the **Active Organizations table container**.
+- The modal must be **anchored to the right edge of the browser window**, with its right border touching the viewport edge.
+- It should not appear in the center of the screen.
+
+### Animation Requirements
+
+- **Opening animation:** Slide in from right to left.
+- **Closing animation:** Slide out from left to right (back to the right edge).
+- Ensure smooth, modern transitions with consistent animation timing.
+
+### UX Requirements
+
+- The drawer/modal should feel like a management panel rather than a popup dialog.
+- Maintain responsiveness across screen sizes.
+- also add validations for each field
+
+make sure to follow multi-tendency while integrating apis and if already integerated then review those api
 
 see this for reference
 D:\Satyam (CE00172125)\learn\api_monitoring\API-Monitoring-System\BACKEND_CODEBASE_MINDMAP.md

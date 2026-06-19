@@ -320,6 +320,25 @@ export class ClientService {
      * @param {Object} user - The requesting user
      * @returns {Array} - List of users for the client
      */
+    async getClientById(clientId, user) {
+        try {
+            if (!this.canUserAccessClient(user, clientId)) {
+                throw new AppError("Access denied", 403);
+            }
+
+            const client = await this.clientRepository.findById(clientId);
+
+            if (!client) {
+                throw new AppError("Client not found", 404);
+            }
+
+            return client;
+        } catch (error) {
+            logger.error("Error getting client by ID:", error);
+            throw error;
+        }
+    }
+
     async getClientUsers(clientId, user) {
         try {
             if (!this.canUserAccessClient(user, clientId)) {

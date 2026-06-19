@@ -7,6 +7,8 @@ import DashboardPage from '@/pages/DashboardPage';
 import TeamMembersPage from '@/pages/TeamMembersPage';
 import OrganizationsPage from '@/pages/OrganizationsPage';
 import OrgDetailPage from '@/pages/OrgDetailPage';
+import ApiKeysPage from '@/pages/ApiKeysPage';
+import OrgSettingsPage from '@/pages/OrgSettingsPage';
 import SettingsPage from '@/pages/SettingsPage';
 
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
@@ -38,6 +40,8 @@ function App() {
             <Route index element={<Navigate to="/app/dashboard" replace />} />
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="team-members" element={<RoleRoute allowedRoles={['client_admin']}><TeamMembersPage /></RoleRoute>} />
+            <Route path="api-keys" element={<RoleRoute allowedRoles={['client_admin', 'client_viewer']}><ApiKeysPage /></RoleRoute>} />
+            <Route path="org-settings" element={<RoleRoute allowedRoles={['client_admin']}><OrgSettingsPage /></RoleRoute>} />
             <Route path="organizations" element={<RoleRoute allowedRoles={['super_admin']}><OrganizationsPage /></RoleRoute>} />
             <Route path="organizations/:orgId" element={<RoleRoute allowedRoles={['super_admin']}><OrgDetailPage /></RoleRoute>} />
             <Route path="settings" element={<RoleRoute allowedRoles={['super_admin']}><SettingsPage /></RoleRoute>} />

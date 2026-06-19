@@ -7,21 +7,26 @@ import { clientService } from '@/services/clientService';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
+import Drawer from '@/components/shared/Drawer';
 
 export default function OrganizationsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: orgs, isLoading, error } = useOrganizations();
-  const [showCreateForm, setShowCreateForm] = useState(false);
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', description: '', website: '' });
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
 
   const createMutation = useMutation({
     mutationFn: () => clientService.createClient(formData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['organizations'] });
-      setShowCreateForm(false);
+      setDrawerOpen(false);
       setFormData({ name: '', email: '', description: '', website: '' });
+      setErrors({});
       setFormError('');
     },
     onError: (err: any) => {
@@ -29,12 +34,36 @@ export default function OrganizationsPage() {
     },
   });
 
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.name.trim() || formData.name.length < 2 || formData.name.length > 100) {
+      newErrors.name = 'Organization name must be 2–100 characters';
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.email.trim() || !emailRegex.test(formData.email)) {
+      newErrors.email = 'Enter a valid email address';
+    }
+
+    if (formData.website) {
+      if (!formData.website.startsWith('http://') && !formData.website.startsWith('https://')) {
+        newErrors.website = 'Enter a valid URL starting with http(s)://';
+      }
+    }
+
+    if (formData.description && formData.description.length > 500) {
+      newErrors.description = 'Description must be under 500 characters';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim()) {
-      setFormError('Organization name and email are required');
-      return;
-    }
+    if (!validateForm()) return;
+
     setFormError('');
     createMutation.mutate();
   };
@@ -69,80 +98,11 @@ export default function OrganizationsPage() {
                   TOTAL ORGS: {orgs?.length || 0}
                 </span>
                 <div className="w-px h-4 bg-dark-panel-border" />
-                <Button variant="primary" size="sm" className="h-8" onClick={() => setShowCreateForm(!showCreateForm)}>
-                  {showCreateForm ? '✕ Cancel' : '+ New Org'}
+                <Button variant="primary" size="sm" className="h-8" onClick={() => setDrawerOpen(true)}>
+                  + New Org
                 </Button>
               </div>
             </div>
-
-            {/* Create Form */}
-            {showCreateForm && (
-              <div className="border-b border-border bg-surface-alt p-8">
-                <div className="max-w-3xl">
-                  <div className="flex items-center gap-2 mb-6 border-b border-border pb-4">
-                    <span className="h-2 w-2 bg-accent" />
-                    <h3 className="font-mono text-[10px] uppercase tracking-widest text-text-primary font-bold">Onboard New Client Organization</h3>
-                  </div>
-
-                  <form onSubmit={handleCreateSubmit} className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Organization Name *</label>
-                        <input
-                          type="text"
-                          value={formData.name}
-                          onChange={e => setFormData(p => ({ ...p, name: e.target.value }))}
-                          placeholder="Acme Corp"
-                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Contact Email *</label>
-                        <input
-                          type="email"
-                          value={formData.email}
-                          onChange={e => setFormData(p => ({ ...p, email: e.target.value }))}
-                          placeholder="admin@acme.com"
-                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Website</label>
-                        <input
-                          type="url"
-                          value={formData.website}
-                          onChange={e => setFormData(p => ({ ...p, website: e.target.value }))}
-                          placeholder="https://acme.com"
-                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Description</label>
-                        <input
-                          type="text"
-                          value={formData.description}
-                          onChange={e => setFormData(p => ({ ...p, description: e.target.value }))}
-                          placeholder="Enterprise monitoring client"
-                          className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    {formError && (
-                      <div className="font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">
-                        {formError}
-                      </div>
-                    )}
-
-                    <div className="pt-2 border-t border-border">
-                      <Button variant="primary" className="w-full sm:w-auto" disabled={createMutation.isPending}>
-                        {createMutation.isPending ? 'Creating...' : 'Onboard Organization →'}
-                      </Button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            )}
 
             {/* Table */}
             <div className="overflow-x-auto min-h-[400px]">
@@ -205,6 +165,106 @@ export default function OrganizationsPage() {
           </div>
         </RevealWrapper>
       </div>
+
+      <Drawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="ONBOARD ORGANIZATION"
+      >
+        <div className="p-8">
+          <div className="mb-8">
+            <h2 className="font-display text-3xl font-extrabold uppercase leading-[0.9] text-text-primary">
+              Client <span className="text-text-secondary">Provisioning</span><span className="text-accent">.</span>
+            </h2>
+            <p className="mt-2 font-mono text-[9px] uppercase tracking-widest text-text-muted leading-relaxed">
+              Create a new isolated tenant environment for client ingestion and analytics.
+            </p>
+          </div>
+
+          <form onSubmit={handleCreateSubmit} className="space-y-6">
+            <div className="space-y-6">
+              <div>
+                <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Organization Name *</label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={e => { setFormData(p => ({ ...p, name: e.target.value })); if (errors.name) setErrors(e => ({ ...e, name: '' })); }}
+                  placeholder="Acme Corp"
+                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors ${errors.name ? 'border-[#c73d25] focus:border-[#c73d25]' : 'border-border focus:border-text-primary'}`}
+                />
+                {errors.name && (
+                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">
+                    {errors.name}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Contact Email *</label>
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={e => { setFormData(p => ({ ...p, email: e.target.value })); if (errors.email) setErrors(e => ({ ...e, email: '' })); }}
+                  placeholder="admin@acme.com"
+                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors ${errors.email ? 'border-[#c73d25] focus:border-[#c73d25]' : 'border-border focus:border-text-primary'}`}
+                />
+                {errors.email && (
+                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Website</label>
+                <input
+                  type="url"
+                  value={formData.website}
+                  onChange={e => { setFormData(p => ({ ...p, website: e.target.value })); if (errors.website) setErrors(e => ({ ...e, website: '' })); }}
+                  placeholder="https://acme.com"
+                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors ${errors.website ? 'border-[#c73d25] focus:border-[#c73d25]' : 'border-border focus:border-text-primary'}`}
+                />
+                {errors.website && (
+                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">
+                    {errors.website}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Description</label>
+                <textarea
+                  value={formData.description}
+                  onChange={e => { setFormData(p => ({ ...p, description: e.target.value })); if (errors.description) setErrors(e => ({ ...e, description: '' })); }}
+                  placeholder="Enterprise monitoring client"
+                  rows={3}
+                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors resize-none ${errors.description ? 'border-[#c73d25] focus:border-[#c73d25]' : 'border-border focus:border-text-primary'}`}
+                />
+                {errors.description && (
+                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">
+                    {errors.description}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {formError && (
+              <div className="font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3 bg-[#c73d25]/5 py-2">
+                {formError}
+              </div>
+            )}
+
+            <div className="pt-6 border-t border-border flex justify-end gap-4">
+              <Button type="button" variant="outline" onClick={() => setDrawerOpen(false)} disabled={createMutation.isPending}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary" disabled={createMutation.isPending}>
+                {createMutation.isPending ? 'Provisioning...' : 'Onboard Organization →'}
+              </Button>
+            </div>
+          </form>
+        </div>
+      </Drawer>
     </RoleGate>
   );
 }

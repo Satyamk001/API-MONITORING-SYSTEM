@@ -17,6 +17,9 @@ router.get("/admin/clients", (req, res, next) => clientController.getClients(req
 // Onboard a new client
 router.post("/admin/clients/onboard", (req, res, next) => clientController.createClient(req, res, next))
 
+// Get a single client by ID
+router.get("/admin/clients/:clientId", (req, res, next) => clientController.getClientById(req, res, next))
+
 // List users for a client
 router.get("/admin/clients/:clientId/users", (req, res, next) => clientController.getClientUsers(req, res, next))
 
