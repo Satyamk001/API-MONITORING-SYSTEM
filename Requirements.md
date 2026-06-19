@@ -57,6 +57,8 @@ Create reusable infrastructure that future pages can leverage.
 
 ## New Requirements
 
+make sure that frontend has this features
+
 super_admin:
   Organizations (list) → "+ New Org" button (creates org)
        ↓
@@ -71,6 +73,9 @@ client_admin:
   Team Members → Identity Registry (view members)
        ↓
   "Provision Member" tab → create client_admin/client_viewer for their org
+
+  Org Dashboard (metrics, logs, API keys, settings)
+
 make sure to follow multi-tendency
 
 see this for reference
