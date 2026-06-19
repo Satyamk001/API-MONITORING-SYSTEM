@@ -105,7 +105,7 @@ export default function LoginPage() {
 
         <div className="relative z-10 w-full max-w-2xl">
           <RevealWrapper delay={0.2}>
-            <SectionLabel number="00" text="SYSTEM AUTHENTICATION" dark />
+            <SectionLabel number="00" text="SYSTEM AUTHENTICATION" />
           </RevealWrapper>
           
           <div className="font-display text-6xl font-extrabold uppercase leading-[0.8] xl:text-8xl mt-6">

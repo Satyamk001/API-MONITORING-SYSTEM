@@ -10,7 +10,7 @@ function Sparkline({ values, color = 'stroke-accent' }: { values: number[], colo
   const max = Math.max(...values);
   const min = Math.min(...values);
   const range = Math.max(max - min, 1);
-  
+
   const points = values
     .map((value, index) => {
       const x = (index / (values.length - 1)) * 100;
@@ -67,7 +67,7 @@ export default function DashboardPage() {
       <RevealWrapper delay={0.1}>
         <div className="grid grid-cols-1 md:grid-cols-3">
           <div className="md:border-r border-border">
-            <StatCard 
+            <StatCard
               title="01 // Total Traffic"
               value={stats.totalHits.toLocaleString()}
               unit="HITS"
@@ -77,9 +77,9 @@ export default function DashboardPage() {
             </StatCard>
           </div>
           <div className="md:border-r border-border border-t md:border-t-0">
-            <StatCard 
+            <StatCard
               title="02 // Response Time"
-              value={parseFloat(stats.avgLatency).toFixed(0)}
+              value={Number(stats.avgLatency || 0).toFixed(0)}
               unit="MS AVG"
               subtitle="MEAN PROCESSING LATENCY"
             >
@@ -87,7 +87,7 @@ export default function DashboardPage() {
             </StatCard>
           </div>
           <div className="border-t md:border-t-0 border-border">
-            <StatCard 
+            <StatCard
               title="03 // System Errors"
               value={stats.errorHits.toLocaleString()}
               unit="FAILURES"
@@ -105,7 +105,7 @@ export default function DashboardPage() {
         <RevealWrapper delay={0.2}>
           <div>
             <SectionLabel number="02" text="SUCCESS THROUGHPUT" />
-            <BarChart 
+            <BarChart
               data={recentActitivy}
               variant="success"
               title="TELEMETRY 01"
@@ -113,11 +113,11 @@ export default function DashboardPage() {
             />
           </div>
         </RevealWrapper>
-        
+
         <RevealWrapper delay={0.3}>
           <div>
             <SectionLabel number="03" text="ERROR VELOCITY" />
-            <BarChart 
+            <BarChart
               data={recentActitivy}
               variant="error"
               title="TELEMETRY 02"
