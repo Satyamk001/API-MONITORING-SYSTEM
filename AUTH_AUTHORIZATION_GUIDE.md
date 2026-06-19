@@ -1,4 +1,4 @@
-# Authentication and Authorization Overview
+# Authentication and Authorization Overview 
 
 This document serves as the single source of truth for all authentication, authorization, user roles, and access management within the API Monitoring System backend.
 
