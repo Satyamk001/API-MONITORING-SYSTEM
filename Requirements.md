@@ -57,16 +57,8 @@ Create reusable infrastructure that future pages can leverage.
 
 ## New Requirements
 
-i have added company-chatbot-RAG
-we will be using that for chatbot related things in api-monitoring application.
-
-what i want for now:
-chabot ui in frontend for all users.
-a icon of chat in bottom right corner.
-a bot for questions about api-monitoring application.
-on click icon popup chabot ui.
-
-use same theme tokens and design tokens as api-monitoring application.
+on clicking + new key in api-keys page should open a drawer from right side just like new organisation  page  has its own drawer
+use same theme as new organisation page
 
 see this for reference
 D:\Satyam (CE00172125)\learn\api_monitoring\API-Monitoring-System\BACKEND_CODEBASE_MINDMAP.md

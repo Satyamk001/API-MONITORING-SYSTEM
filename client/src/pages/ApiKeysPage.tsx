@@ -6,6 +6,7 @@ import { clientService } from '@/services/clientService';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
+import Drawer from '@/components/shared/Drawer';
 
 export default function ApiKeysPage() {
   const { user } = useAuth();
@@ -31,7 +32,12 @@ export default function ApiKeysPage() {
       setKeyForm({ name: '', environment: 'production', description: '' });
       setKeyFormError('');
     },
-    onError: (err: any) => setKeyFormError(err.message || 'Failed to create API key'),
+    onError: (err: any) => {
+      const msg = err.errors && err.errors.length > 0
+        ? err.errors.join('. ')
+        : (err.message || 'Failed to create API key');
+      setKeyFormError(msg);
+    },
   });
 
   const handleCreateKey = (e: React.FormEvent) => {
@@ -76,77 +82,13 @@ export default function ApiKeysPage() {
               <RoleGate allowedRoles={['client_admin']}>
                 <>
                   <div className="w-px h-4 bg-dark-panel-border" />
-                  <Button variant="primary" size="sm" className="h-8" onClick={() => { setShowCreateForm(!showCreateForm); setCreatedKey(null); }}>
-                    {showCreateForm ? '✕ Cancel' : '+ New Key'}
+                  <Button variant="primary" size="sm" className="h-8" onClick={() => { setShowCreateForm(true); setCreatedKey(null); }}>
+                    + New Key
                   </Button>
                 </>
               </RoleGate>
             </div>
           </div>
-
-          {/* Create Form */}
-          {showCreateForm && canCreate && (
-            <div className="border-b border-border bg-surface-alt p-8">
-              <div className="max-w-3xl">
-                <div className="flex items-center gap-2 mb-6 border-b border-border pb-4">
-                  <span className="h-2 w-2 bg-accent" />
-                  <h3 className="font-mono text-[10px] uppercase tracking-widest text-text-primary font-bold">Generate API Key</h3>
-                </div>
-
-                {createdKey && (
-                  <div className="mb-8 border border-accent bg-accent/5 p-4">
-                    <p className="font-mono text-[9px] uppercase tracking-widest text-accent mb-2 font-bold">API Key Created — Copy It Now (shown only once)</p>
-                    <code className="block font-mono text-sm text-text-primary bg-background border border-border p-3 break-all select-all">
-                      {createdKey}
-                    </code>
-                  </div>
-                )}
-
-                <form onSubmit={handleCreateKey} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Key Name *</label>
-                      <input
-                        type="text" value={keyForm.name}
-                        onChange={e => setKeyForm(p => ({ ...p, name: e.target.value }))}
-                        placeholder="Production Ingestion Key"
-                        className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Environment</label>
-                      <select
-                        value={keyForm.environment}
-                        onChange={e => setKeyForm(p => ({ ...p, environment: e.target.value }))}
-                        className="w-full border border-border bg-background px-4 py-3 font-mono text-[10px] uppercase tracking-widest outline-none focus:border-text-primary appearance-none transition-colors"
-                      >
-                        <option value="production">PRODUCTION</option>
-                        <option value="staging">STAGING</option>
-                        <option value="development">DEVELOPMENT</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Description</label>
-                    <input
-                      type="text" value={keyForm.description}
-                      onChange={e => setKeyForm(p => ({ ...p, description: e.target.value }))}
-                      placeholder="Used by frontend service"
-                      className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors"
-                    />
-                  </div>
-                  {keyFormError && (
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">{keyFormError}</div>
-                  )}
-                  <div className="pt-2 border-t border-border">
-                    <Button type="submit" variant="primary" className="w-full sm:w-auto" disabled={createKeyMutation.isPending}>
-                      {createKeyMutation.isPending ? 'Generating...' : 'Generate Key →'}
-                    </Button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          )}
 
           {/* API Keys Table */}
           <div className="overflow-x-auto min-h-[400px]">
@@ -196,6 +138,87 @@ export default function ApiKeysPage() {
           </div>
         </div>
       </RevealWrapper>
+
+      {canCreate && (
+        <Drawer
+          open={showCreateForm}
+          onClose={() => { setShowCreateForm(false); setCreatedKey(null); }}
+          title="GENERATE API KEY"
+        >
+          <div className="p-8">
+            <div className="mb-8">
+              <h2 className="font-display text-3xl font-extrabold uppercase leading-[0.9] text-text-primary">
+                API <span className="text-text-secondary">Key</span><span className="text-accent">.</span>
+              </h2>
+              <p className="mt-2 font-mono text-[9px] uppercase tracking-widest text-text-muted leading-relaxed">
+                Generate a new API key for telemetry ingestion.
+              </p>
+            </div>
+
+            {createdKey && (
+              <div className="mb-8 border border-accent bg-accent/5 p-4">
+                <p className="font-mono text-[9px] uppercase tracking-widest text-accent mb-2 font-bold">API Key Created — Copy It Now (shown only once)</p>
+                <code className="block font-mono text-sm text-text-primary bg-background border border-border p-3 break-all select-all">
+                  {createdKey}
+                </code>
+              </div>
+            )}
+
+            <form onSubmit={handleCreateKey} className="space-y-6">
+              <div className="space-y-6">
+                <div>
+                  <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Key Name *</label>
+                  <input
+                    type="text" value={keyForm.name}
+                    onChange={e => setKeyForm(p => ({ ...p, name: e.target.value }))}
+                    placeholder="Production Ingestion Key"
+                    className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors ${keyFormError && !keyForm.name.trim() ? 'border-[#c73d25] focus:border-[#c73d25]' : 'border-border focus:border-text-primary'}`}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Environment</label>
+                  <select
+                    value={keyForm.environment}
+                    onChange={e => setKeyForm(p => ({ ...p, environment: e.target.value }))}
+                    className="w-full border border-border bg-background px-4 py-3 font-mono text-[10px] uppercase tracking-widest outline-none focus:border-text-primary appearance-none transition-colors"
+                  >
+                    <option value="production">PRODUCTION</option>
+                    <option value="staging">STAGING</option>
+                    <option value="development">DEVELOPMENT</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Description</label>
+                  <textarea
+                    value={keyForm.description}
+                    onChange={e => setKeyForm(p => ({ ...p, description: e.target.value }))}
+                    placeholder="Used by frontend service"
+                    rows={3}
+                    className="w-full border border-border bg-background px-4 py-3 font-mono text-sm outline-none focus:border-text-primary transition-colors resize-none"
+                  />
+                </div>
+              </div>
+
+              {keyFormError && (
+                <div className="font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3 bg-[#c73d25]/5 py-2">
+                  {keyFormError}
+                </div>
+              )}
+
+              <div className="pt-6 border-t border-border flex justify-end gap-4">
+                <Button type="button" variant="outline" onClick={() => { setShowCreateForm(false); setCreatedKey(null); }} disabled={createKeyMutation.isPending}>
+                  Cancel
+                </Button>
+                <Button type="submit" variant="primary" disabled={createKeyMutation.isPending}>
+                  {createKeyMutation.isPending ? 'Generating...' : 'Generate Key →'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </Drawer>
+      )}
     </div>
   );
 }

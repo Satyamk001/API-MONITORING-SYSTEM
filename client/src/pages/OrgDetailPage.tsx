@@ -63,7 +63,12 @@ export default function OrgDetailPage() {
       setUserForm({ username: '', email: '', password: '', role: 'client_viewer' });
       setUserFormError('');
     },
-    onError: (err: any) => setUserFormError(err.message || 'Failed to create user'),
+    onError: (err: any) => {
+      const msg = err.errors && err.errors.length > 0
+        ? err.errors.join('. ')
+        : (err.message || 'Failed to create user');
+      setUserFormError(msg);
+    },
   });
 
   // Create API key mutation
@@ -78,7 +83,12 @@ export default function OrgDetailPage() {
       setKeyForm({ name: '', environment: 'production', description: '' });
       setKeyFormError('');
     },
-    onError: (err: any) => setKeyFormError(err.message || 'Failed to create API key'),
+    onError: (err: any) => {
+      const msg = err.errors && err.errors.length > 0
+        ? err.errors.join('. ')
+        : (err.message || 'Failed to create API key');
+      setKeyFormError(msg);
+    },
   });
 
   const handleCreateUser = (e: React.FormEvent) => {

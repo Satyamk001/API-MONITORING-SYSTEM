@@ -30,7 +30,10 @@ export default function OrganizationsPage() {
       setFormError('');
     },
     onError: (err: any) => {
-      setFormError(err.message || 'Failed to create organization');
+      const msg = err.errors && err.errors.length > 0
+        ? err.errors.join('. ')
+        : (err.message || 'Failed to create organization');
+      setFormError(msg);
     },
   });
 

@@ -1,0 +1,27 @@
+PINECONE_API_KEY=pcsk_2wgMwG_MEjqBfhcypHGYVtdW8nvsduDQ6CSy2H11c4MEhvjsnL2Vio4PLQyTXJU9edFdgk
+GEMINI_API_KEY=AIzaSyCwGVF8GMV2urGCgqsy0lPrykeSPtPHV10
+PINECONE_INDEX_NAME=company-chat-bot
+GROQ_API_KEY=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
+
+npm install @pinecone-database/pinecone
+
+import {GoogleGenAI} from '@google/genai';
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const text = "Hello World!";
+const result = await ai.models.embedContent({
+  model: "gemini-embedding-001",
+  contents: text,
+  config: { outputDimensionality: 10 },
+});
+console.log(result.embeddings);
+
+
+
+import { Pinecone } from '@pinecone-database/pinecone';
+
+const pc = new Pinecone({
+  apiKey: '********-****-****-****-************'
+});
+const index = pc.index('quickstart');
+
+C:\Users\CE00172125\AppData\Local\BraveSoftware\Brave-Browser

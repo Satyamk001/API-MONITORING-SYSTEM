@@ -3,9 +3,12 @@ import { ApiResponse } from '@/constants/demoData';
 const BASE_URL = 'http://localhost:5000';
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  public errors?: string[];
+
+  constructor(public status: number, message: string, errors?: string[]) {
     super(message);
     this.name = 'ApiError';
+    this.errors = errors;
   }
 }
 
@@ -25,7 +28,11 @@ export async function apiClient<T>(endpoint: string, options: RequestInit = {}):
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {
-      throw new ApiError(response.status, data?.message || `HTTP error ${response.status}`);
+      let errors;
+      if (data?.error) {
+        errors = Array.isArray(data.error) ? data.error : [data.error];
+      }
+      throw new ApiError(response.status, data?.message || `HTTP error ${response.status}`, errors);
     }
 
     return data as ApiResponse<T>;

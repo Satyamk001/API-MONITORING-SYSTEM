@@ -31,7 +31,12 @@ export default function TeamMembersPage() {
       setFormData({ username: '', email: '', password: '', role: 'client_viewer' });
       setFormError('');
     },
-    onError: (err: any) => setFormError(err.message || 'Failed to provision member'),
+    onError: (err: any) => {
+      const msg = err.errors && err.errors.length > 0
+        ? err.errors.join('. ')
+        : (err.message || 'Failed to provision member');
+      setFormError(msg);
+    },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
