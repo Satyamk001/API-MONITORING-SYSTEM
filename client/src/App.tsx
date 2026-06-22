@@ -10,6 +10,7 @@ import OrgDetailPage from '@/pages/OrgDetailPage';
 import ApiKeysPage from '@/pages/ApiKeysPage';
 import OrgSettingsPage from '@/pages/OrgSettingsPage';
 import SettingsPage from '@/pages/SettingsPage';
+import ChatWidget from '@/components/chat/ChatWidget';
 
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
 const ComingSoonPage = lazy(() => import('@/pages/ComingSoonPage'));
@@ -54,6 +55,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      <ChatWidget />
     </AuthProvider>
   );
 }

@@ -57,30 +57,16 @@ Create reusable infrastructure that future pages can leverage.
 
 ## New Requirements
 
-1. The **"Onboard Organization"** button in the **"Add New"** section is currently not functioning and needs to be fixed.
+i have added company-chatbot-RAG
+we will be using that for chatbot related things in api-monitoring application.
 
-2. The current **New Organization form UI** is not satisfactory and should be redesigned.
+what i want for now:
+chabot ui in frontend for all users.
+a icon of chat in bottom right corner.
+a bot for questions about api-monitoring application.
+on click icon popup chabot ui.
 
-### Desired Behavior
-
-- Instead of opening as a centered form/page, the **New Organization form should open inside a slide-in modal (drawer)**.
-- The modal should have a height and width similar to the **Active Organizations table container**.
-- The modal must be **anchored to the right edge of the browser window**, with its right border touching the viewport edge.
-- It should not appear in the center of the screen.
-
-### Animation Requirements
-
-- **Opening animation:** Slide in from right to left.
-- **Closing animation:** Slide out from left to right (back to the right edge).
-- Ensure smooth, modern transitions with consistent animation timing.
-
-### UX Requirements
-
-- The drawer/modal should feel like a management panel rather than a popup dialog.
-- Maintain responsiveness across screen sizes.
-- also add validations for each field
-
-make sure to follow multi-tendency while integrating apis and if already integerated then review those api
+use same theme tokens and design tokens as api-monitoring application.
 
 see this for reference
 D:\Satyam (CE00172125)\learn\api_monitoring\API-Monitoring-System\BACKEND_CODEBASE_MINDMAP.md

@@ -1,0 +1,22 @@
+const MOCK_RESPONSES = [
+  "I can help you understand your API analytics dashboard. What would you like to know?",
+  "To create an API key, navigate to the API Keys section in your dashboard sidebar. Only client admins and super admins can generate new keys.",
+  "Your error rate is calculated as (error hits / total hits) × 100 over the selected time range.",
+  "APIScope processes hits through a pipeline: Ingestion → Queue (RabbitMQ) → Processing → Storage → Analytics. Each stage is monitored independently.",
+  "You can view per-endpoint metrics including total hits, average latency, min/max latency, and error rate in the Dashboard section.",
+  "API keys are scoped to environments like 'production' or 'staging'. Each key is tied to a specific client organization.",
+  "The system supports three roles: Super Admin (global access), Client Admin (organization-level), and Client Viewer (read-only analytics).",
+  "Raw API hit events are stored in MongoDB, while aggregated metrics are kept in PostgreSQL for fast analytics queries.",
+  "I'm currently running in demo mode. Connect the RAG backend for full conversational functionality.",
+  "To monitor a new service, generate an API key and include it as the x-api-key header in your POST /api/hit requests.",
+];
+
+let responseIndex = 0;
+
+export async function sendMessage(message: string): Promise<string> {
+  await new Promise((resolve) => setTimeout(resolve, 600 + Math.random() * 600));
+
+  const response = MOCK_RESPONSES[responseIndex % MOCK_RESPONSES.length];
+  responseIndex++;
+  return response;
+}
