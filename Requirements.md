@@ -57,8 +57,13 @@ Create reusable infrastructure that future pages can leverage.
 
 ## New Requirements
 
-on clicking + new key in api-keys page should open a drawer from right side just like new organisation  page  has its own drawer
-use same theme as new organisation page
+after login at topbar
+
+- window 1h , 24h , 7d are there but they are not funcitonal , notifiaction icon is there but not working
+
+make them functional
+
+for notifiction panel make ui such that a dialog appears from right side not from center or suggest new ui
 
 see this for reference
 D:\Satyam (CE00172125)\learn\api_monitoring\API-Monitoring-System\BACKEND_CODEBASE_MINDMAP.md

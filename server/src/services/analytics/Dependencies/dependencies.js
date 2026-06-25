@@ -14,6 +14,7 @@ class Container {
         const repositories = {
             clientRepository,
             metricsRepository: processorContainer.repositories.metricsRepository,
+            apiHitRepository: processorContainer.repositories.apiHitRepository,
         };
 
         const analyticsService = new AnalyticsService(repositories.metricsRepository);
@@ -27,6 +28,7 @@ class Container {
             analyticsService: services.analyticsService,
             authService: services.authService,
             clientRepository: repositories.clientRepository,
+            apiHitRepository: repositories.apiHitRepository,
         });
 
         const controllers = {
