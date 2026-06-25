@@ -14,6 +14,7 @@ import ChatWidget from '@/components/chat/ChatWidget';
 
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
 const ComingSoonPage = lazy(() => import('@/pages/ComingSoonPage'));
+const LiveTrafficPage = lazy(() => import('@/pages/LiveTrafficPage'));
 const DocsPage = lazy(() => import('@/pages/DocsPage'));
 const PrivacyPage = lazy(() => import('@/pages/legal/PrivacyPage'));
 const TermsPage = lazy(() => import('@/pages/legal/TermsPage'));
@@ -46,7 +47,7 @@ function App() {
             <Route path="organizations" element={<RoleRoute allowedRoles={['super_admin']}><OrganizationsPage /></RoleRoute>} />
             <Route path="organizations/:orgId" element={<RoleRoute allowedRoles={['super_admin']}><OrgDetailPage /></RoleRoute>} />
             <Route path="settings" element={<RoleRoute allowedRoles={['super_admin']}><SettingsPage /></RoleRoute>} />
-            <Route path="live-traffic" element={<ComingSoonPage title="Live Traffic" />} />
+            <Route path="live-traffic" element={<LiveTrafficPage />} />
             <Route path="archive" element={<ComingSoonPage title="Archive" />} />
             <Route path="documentation" element={<ComingSoonPage title="Documentation" />} />
           </Route>

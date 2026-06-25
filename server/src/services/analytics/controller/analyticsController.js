@@ -4,15 +4,16 @@ import logger from '../../../shared/config/logger.js';
 
 
 export class AnalyticsController {
-    constructor({ analyticsService: analyticsSvc, authService: authSvc, clientRepository: clientRepo } = {}) {
+    constructor({ analyticsService: analyticsSvc, authService: authSvc, clientRepository: clientRepo, apiHitRepository: apiHitRepo } = {}) {
         // Require explicit dependencies to enforce DI and deterministic graphs
-        if (!analyticsSvc || !authSvc || !clientRepo) {
-            throw new Error('AnalyticsController requires analyticsService, authService, and clientRepository');
+        if (!analyticsSvc || !authSvc || !clientRepo || !apiHitRepo) {
+            throw new Error('AnalyticsController requires analyticsService, authService, clientRepository, and apiHitRepository');
         }
 
         this.analyticsService = analyticsSvc;
         this.authService = authSvc;
         this.clientRepository = clientRepo;
+        this.apiHitRepository = apiHitRepo;
     }
 
     async getStats(req, res, next) {
@@ -141,6 +142,66 @@ export class AnalyticsController {
             )
         } catch (error) {
             next(error)
+        }
+    }
+
+    async getLiveTraffic(req, res, next) {
+        try {
+            const isSuperAdmin = await this.ensureCanViewAnalytics(req);
+            const finalClientId = await this.resolveFinalClientId(req, isSuperAdmin);
+
+            const { endpoint, serviceName, ip, method, statusCode, limit, page, startTime, endTime } = req.query;
+
+            const filter = {};
+            
+            // Scope to client if not fetching system-wide
+            if (finalClientId) {
+                filter.clientId = finalClientId;
+            }
+
+            if (endpoint) {
+                filter.endpoint = { $regex: endpoint, $options: 'i' };
+            }
+            if (serviceName) {
+                filter.serviceName = { $regex: serviceName, $options: 'i' };
+            }
+            if (ip) {
+                filter.ip = ip;
+            }
+            if (method) {
+                filter.method = method.toUpperCase();
+            }
+            if (statusCode) {
+                const parsedStatusCode = parseInt(statusCode, 10);
+                if (!isNaN(parsedStatusCode)) {
+                    filter.statusCode = parsedStatusCode;
+                }
+            }
+
+            const timeRange = this.validateTimeRange(startTime, endTime);
+            if (timeRange.startTime !== null || timeRange.endTime !== null) {
+                filter.timestamp = {};
+                if (timeRange.startTime !== null) filter.timestamp.$gte = new Date(timeRange.startTime);
+                if (timeRange.endTime !== null) filter.timestamp.$lte = new Date(timeRange.endTime);
+            }
+
+            const parsedLimit = limit ? parseInt(limit, 10) : 50;
+            const finalLimit = Math.min(Math.max(parsedLimit, 1), 200);
+
+            const parsedPage = page ? parseInt(page, 10) : 1;
+            const finalPage = Math.max(parsedPage, 1);
+            const skip = (finalPage - 1) * finalLimit;
+
+            const events = await this.apiHitRepository.find(filter, { limit: finalLimit, skip, sort: { timestamp: -1 } });
+            
+            const total = await this.apiHitRepository.count(filter);
+            const totalPages = Math.ceil(total / finalLimit);
+
+            res.status(200).json(
+                ResponseFormatter.success({ events, total, limit: finalLimit, page: finalPage, totalPages }, "Live traffic data retrieved successfully", 200)
+            );
+        } catch (error) {
+            next(error);
         }
     }
 }
