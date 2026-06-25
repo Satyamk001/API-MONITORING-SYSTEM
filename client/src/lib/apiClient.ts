@@ -1,6 +1,6 @@
 import { ApiResponse } from '@/constants/demoData';
 
-const BASE_URL = 'http://localhost:5000';
+const BASE_URL = '';
 
 export class ApiError extends Error {
   public errors?: string[];

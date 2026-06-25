@@ -8,6 +8,7 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { useAuth } from '@/app/auth/AuthContext';
 import { useOrganizations } from '@/hooks/useOrganizations';
 import { useOrgDetails } from '@/hooks/useOrgDetails';
+import { useTimeWindow } from '@/app/TimeWindowContext';
 
 function Sparkline({ values, color = 'stroke-accent' }: { values: number[], color?: string }) {
   const max = Math.max(...values);
@@ -96,6 +97,8 @@ export default function DashboardPage() {
   const dashboardClientId = isSuperAdmin ? selectedClientId : undefined;
   const { data, isLoading, error } = useDashboard(dashboardClientId);
 
+  const { window } = useTimeWindow();
+
   if (isLoading) {
     return <div className="flex h-64 items-center justify-center font-mono text-sm text-text-muted">Loading telemetry data...</div>;
   }
@@ -111,6 +114,8 @@ export default function DashboardPage() {
   const successHistory = recentActitivy.map(a => a.totalHits).slice(-15);
   const errorHistory = recentActitivy.map(a => a.errorHits).slice(-15);
 
+  const windowLabel = window === '1h' ? 'LAST HOUR' : window === '24h' ? 'LAST 24 HOURS' : 'LAST 7 DAYS';
+
   return (
     <div className="space-y-12 pb-12">
       {/* Header */}
@@ -122,7 +127,7 @@ export default function DashboardPage() {
             <div className="text-text-secondary">Metrics<span className="text-accent">.</span></div>
           </div>
           <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
-            Real-time telemetry and ingestion metrics for your production infrastructure.
+            Telemetry and ingestion metrics for your production infrastructure // {windowLabel}
           </p>
         </div>
       </RevealWrapper>
