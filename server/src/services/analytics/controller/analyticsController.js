@@ -126,7 +126,7 @@ export class AnalyticsController {
             const result = await Promise.allSettled([
                 this.analyticsService.getOverallStats(finalClientId, timeRange),
                 this.analyticsService.getTopEndpoints(finalClientId, { limit: 5, startTime: timeRange.startTime }),
-                this.analyticsService.getTimeSeries(finalClientId, { ...timeRange, limit: 24 }),
+                this.analyticsService.getTimeSeriesAggregated(finalClientId, { ...timeRange, limit: 24 }),
             ]);
 
             const [stats, topEndpoints, recentTimeSeries] = result.map((item) => item.status === "fulfilled" ? item.value : null)

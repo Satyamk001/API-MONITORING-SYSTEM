@@ -22,12 +22,19 @@ const PAYLOAD_BLOCKS = [
 export default function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { login, demoLogin } = useAuth();
+  const { login, demoLogin, isAuthenticated, isLoading } = useAuth();
   
   const isDemo = searchParams.get('demo') === 'true';
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+
+  // Redirect already-authenticated users to the dashboard
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      navigate('/app/dashboard', { replace: true });
+    }
+  }, [isAuthenticated, isLoading, navigate]);
 
   useEffect(() => {
     if (isDemo) {

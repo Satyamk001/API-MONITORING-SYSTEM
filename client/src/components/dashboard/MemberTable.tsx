@@ -12,11 +12,11 @@ export function MemberTable({ members }: MemberTableProps) {
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'ADMINS' | 'VIEWERS'>('ALL');
 
   const filteredMembers = members.filter(m => {
-    const matchesSearch = m.username.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          m.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = roleFilter === 'ALL' || 
-                        (roleFilter === 'ADMINS' && (m.role === 'super_admin' || m.role === 'client_admin')) ||
-                        (roleFilter === 'VIEWERS' && m.role === 'client_viewer');
+    const matchesSearch = m.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      m.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesRole = roleFilter === 'ALL' ||
+      (roleFilter === 'ADMINS' && (m.role === 'super_admin' || m.role === 'client_admin')) ||
+      (roleFilter === 'VIEWERS' && m.role === 'client_viewer');
     return matchesSearch && matchesRole;
   });
 
@@ -50,9 +50,8 @@ export function MemberTable({ members }: MemberTableProps) {
             <button
               key={f}
               onClick={() => setRoleFilter(f as any)}
-              className={`px-4 font-mono text-[9px] uppercase tracking-widest transition-colors ${
-                roleFilter === f ? 'bg-accent text-white font-bold' : 'text-text-muted hover:text-text-primary'
-              }`}
+              className={`px-4 font-mono text-[9px] uppercase tracking-widest transition-colors ${roleFilter === f ? 'bg-accent text-white font-bold' : 'text-text-muted hover:text-text-primary'
+                }`}
             >
               {f}
             </button>
@@ -66,11 +65,11 @@ export function MemberTable({ members }: MemberTableProps) {
           <thead>
             <tr className="border-b border-border bg-surface-alt">
               <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Member</th>
-              <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Identity Hash</th>
-              <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Access Level</th>
+              {/* <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Identity Hash</th> */}
+              {/* <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Access Level</th>
               {canManage && (
                 <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted text-right">Action</th>
-              )}
+              )} */}
             </tr>
           </thead>
           <tbody>
@@ -99,9 +98,9 @@ export function MemberTable({ members }: MemberTableProps) {
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
+                  {/* <td className="px-6 py-4">
                     <span className="font-mono text-[10px] text-text-muted tracking-widest">{m._id}</span>
-                  </td>
+                  </td> */}
                   <td className="px-6 py-4">
                     <span className="inline-flex items-center border border-border bg-background px-3 py-1.5 font-mono text-[9px] uppercase tracking-widest text-text-primary">
                       {m.role === 'super_admin' ? (
@@ -113,13 +112,13 @@ export function MemberTable({ members }: MemberTableProps) {
                       )}
                     </span>
                   </td>
-                  {canManage && (
+                  {/* {canManage && (
                     <td className="px-6 py-4 text-right">
                       <button className="font-mono text-[9px] uppercase tracking-widest text-accent hover:text-[#c73d25] transition-colors">
                         Manage Identity
                       </button>
                     </td>
-                  )}
+                  )} */}
                 </tr>
               ))
             )}

@@ -15,7 +15,15 @@ export function BarChart({ data, variant, title, subtitle }: BarChartProps) {
   const chartData = [...data].slice(0, 24).reverse();
   
   const maxVal = Math.max(...chartData.map(d => variant === 'success' ? d.totalHits : d.errorHits));
-  const maxDisplay = Math.ceil(maxVal / 1000) * 1000 || 100;
+  const maxDisplay = maxVal <= 0
+    ? 10
+    : maxVal <= 10
+        ? Math.ceil(maxVal / 2) * 2
+        : maxVal <= 100
+            ? Math.ceil(maxVal / 10) * 10
+            : maxVal <= 1000
+                ? Math.ceil(maxVal / 100) * 100
+                : Math.ceil(maxVal / 1000) * 1000;
 
   return (
     <div className="flex flex-col border border-border bg-surface h-[360px]">

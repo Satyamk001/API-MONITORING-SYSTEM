@@ -6,6 +6,7 @@ import HeroDiagram from '@/components/diagrams/HeroDiagram';
 import Button from '@/components/shared/Button';
 import RequestAccessDialog from '@/components/shared/RequestAccessDialog';
 import SectionLabel from '@/components/shared/SectionLabel';
+import { useAuth } from '@/app/auth/AuthContext';
 import { CpuArchitecture } from '@/components/ui/cpu-architecture';
 
 const PAYLOAD_BLOCKS = [
@@ -32,6 +33,7 @@ function PlayIcon() {
 
 function HeroSection() {
   const navigate = useNavigate();
+  const { isAuthenticated, isLoading } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -131,12 +133,18 @@ function HeroSection() {
 
         <RevealWrapper delay={0.25}>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button variant="primary" onClick={() => setDialogOpen(true)}>Request Access</Button>
-            <Button variant="outline" icon={<PlayIcon />} onClick={() => {
-              navigate('/login?demo=true');
-            }}>
-              Live Demo
-            </Button>
+            {!isLoading && isAuthenticated ? (
+              <Button variant="primary" onClick={() => navigate('/app/dashboard')}>Go to Dashboard →</Button>
+            ) : (
+              <>
+                <Button variant="primary" onClick={() => setDialogOpen(true)}>Request Access</Button>
+                <Button variant="outline" icon={<PlayIcon />} onClick={() => {
+                  navigate('/login?demo=true');
+                }}>
+                  Live Demo
+                </Button>
+              </>
+            )}
           </div>
         </RevealWrapper>
       </div>

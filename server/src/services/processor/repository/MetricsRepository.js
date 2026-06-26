@@ -142,6 +142,66 @@ export class MetricsRepository extends BaseRepository {
         }
     }
 
+    async getTimeSeriesAggregated(filter = {}) {
+        try {
+            const { clientId, startTime, endTime, limit = 100, offset = 0 } = filter;
+            const safeLimit = Math.min(Math.max(1, limit), MAX_LIMIT);
+            const safeOffset = Math.max(0, offset);
+
+            let query = `
+                SELECT
+                    time_bucket,
+                    SUM(total_hits) as total_hits,
+                    SUM(error_hits) as error_hits,
+                    SUM(avg_latency * total_hits) / NULLIF(SUM(total_hits), 0) as avg_latency,
+                    MIN(min_latency) as min_latency,
+                    MAX(max_latency) as max_latency
+                FROM endpoint_metrics
+            `;
+
+            const params = [];
+            let paramIndex = 1;
+            let whereConditions = [];
+
+            if (clientId != null) {
+                whereConditions.push(`client_id = $${paramIndex}`);
+                params.push(clientId);
+                paramIndex++;
+            }
+
+            if (startTime) {
+                whereConditions.push(`time_bucket >= $${paramIndex}`);
+                params.push(startTime);
+                paramIndex++;
+            }
+
+            if (endTime) {
+                whereConditions.push(`time_bucket <= $${paramIndex}`);
+                params.push(endTime);
+                paramIndex++;
+            }
+
+            if (whereConditions.length > 0) {
+                query += ` WHERE ${whereConditions.join(' AND ')}`;
+            }
+
+            query += `
+                GROUP BY time_bucket
+                ORDER BY time_bucket DESC
+                LIMIT $${paramIndex}
+                OFFSET $${paramIndex + 1}
+            `;
+
+            params.push(safeLimit, safeOffset);
+
+            const result = await this._query(query, params);
+            return result.rows;
+        } catch (error) {
+            this.logger.error('Error getting aggregated time series metrics:', error);
+            throw error;
+        }
+    }
+
     async getTopEndpoints(clientId, limit = 10, startTime = null) {
         try {
             const safeLimit = Math.min(Math.max(1, limit), MAX_LIMIT);

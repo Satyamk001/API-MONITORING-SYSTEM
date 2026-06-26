@@ -17,10 +17,6 @@ function Footer() {
             Full-stack API observability for engineering teams.
           </p>
         </div>
-
-        <Button variant="primary" size="sm">
-          Request Access
-        </Button>
       </div>
 
       <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">

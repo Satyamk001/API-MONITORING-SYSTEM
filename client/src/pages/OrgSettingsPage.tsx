@@ -77,11 +77,11 @@ export default function OrgSettingsPage() {
           </div>
 
           {/* Footer Note */}
-          <div className="border-t border-border bg-surface-alt px-6 py-4">
+          {/* <div className="border-t border-border bg-surface-alt px-6 py-4">
             <p className="font-mono text-[8px] uppercase tracking-widest text-text-muted">
               Contact your system administrator to modify organization settings.
             </p>
-          </div>
+          </div> */}
         </div>
       </RevealWrapper>
     </div>

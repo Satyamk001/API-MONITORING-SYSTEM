@@ -5,8 +5,7 @@ import Button from '@/components/shared/Button';
 const NAV_ITEMS = [
   { path: '/app/dashboard', label: 'Dashboard', icon: 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z', roles: ['super_admin', 'client_admin', 'client_viewer'] },
   { path: '/app/live-traffic', label: 'Live Traffic', icon: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z', roles: ['super_admin', 'client_admin', 'client_viewer'] },
-  { path: '/app/archive', label: 'Archive', icon: 'M21 8v13H3V8 M1 3h22v5H1z M10 12h4', roles: ['super_admin', 'client_admin', 'client_viewer'] },
-  { path: '/app/documentation', label: 'Documentation', icon: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z', roles: ['super_admin', 'client_admin', 'client_viewer'] },
+  { path: '/docs', label: 'Documentation', icon: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z', roles: ['super_admin', 'client_admin', 'client_viewer'], external: true },
   { path: '/app/organizations', label: 'Organizations', icon: 'M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5', roles: ['super_admin'] },
   { path: '/app/team-members', label: 'Team Members', icon: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75', roles: ['client_admin'] },
   { path: '/app/api-keys', label: 'API Keys', icon: 'M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4', roles: ['client_admin', 'client_viewer'] },
@@ -44,22 +43,50 @@ export function Sidebar() {
       {/* Nav Items */}
       <nav className="flex-1 overflow-y-auto px-2 py-2">
         {visibleItems.map(item => {
-          const isActive = location.pathname.startsWith(item.path);
+          const isActive = !item.external && location.pathname.startsWith(item.path);
+          const className = `group flex items-center px-4 py-3 mb-1 font-mono text-[10px] uppercase tracking-widest transition-colors ${isActive ? 'bg-surface-alt border-l-2 border-accent text-text-primary' : 'border-l-2 border-transparent text-text-muted hover:bg-surface-alt hover:text-text-primary'}`;
+
+          if (item.external) {
+            return (
+              <a
+                key={item.path}
+                href={item.path}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={className}
+              >
+                <svg
+                  className={`mr-3 h-4 w-4 ${isActive ? 'text-accent' : 'text-text-muted group-hover:text-text-primary'}`}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
+                >
+                  <path d={item.icon} />
+                </svg>
+                {item.label}
+                <svg className="ml-auto h-3 w-3 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6 M15 3h6v6 M10 14L21 3" />
+                </svg>
+              </a>
+            );
+          }
+
           return (
             <Link
               key={item.path}
               to={item.path}
-              className={`group flex items-center px-4 py-3 mb-1 font-mono text-[10px] uppercase tracking-widest transition-colors ${
-                isActive ? 'bg-surface-alt border-l-2 border-accent text-text-primary' : 'border-l-2 border-transparent text-text-muted hover:bg-surface-alt hover:text-text-primary'
-              }`}
+              className={className}
             >
-              <svg 
-                className={`mr-3 h-4 w-4 ${isActive ? 'text-accent' : 'text-text-muted group-hover:text-text-primary'}`} 
-                viewBox="0 0 24 24" 
-                fill="none" 
-                stroke="currentColor" 
-                strokeWidth="2" 
-                strokeLinecap="square" 
+              <svg
+                className={`mr-3 h-4 w-4 ${isActive ? 'text-accent' : 'text-text-muted group-hover:text-text-primary'}`}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="square"
                 strokeLinejoin="miter"
               >
                 <path d={item.icon} />
@@ -84,9 +111,9 @@ export function Sidebar() {
             </p>
           </div>
         </div>
-        
-        <Button 
-          variant="outline" 
+
+        <Button
+          variant="outline"
           onClick={logout}
           className="w-full justify-center"
           icon={<svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9" /></svg>}

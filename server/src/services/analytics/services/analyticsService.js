@@ -113,4 +113,28 @@ export class AnalyticsService {
         }
     }
 
+    async getTimeSeriesAggregated(clientId, filters = {}) {
+        try {
+            const { startTime, endTime, limit = 100 } = filters;
+
+            const { endTime: end_time, startTime: start_time } = this.parseTimeFilters({ startTime, endTime });
+
+            const metrics = await this.metricsRepository.getTimeSeriesAggregated({ clientId, startTime: start_time, endTime: end_time, limit });
+
+            return metrics.map((metric) => ({
+                serviceName: 'ALL',
+                endpoint: 'ALL',
+                method: 'ALL',
+                totalHits: parseInt(metric.total_hits),
+                errorHits: parseInt(metric.error_hits),
+                avgLatency: parseFloat(metric.avg_latency).toFixed(2),
+                minLatency: parseFloat(metric.min_latency).toFixed(2),
+                maxLatency: parseFloat(metric.max_latency).toFixed(2),
+                timeBucket: metric.time_bucket,
+            }));
+        } catch (error) {
+            logger.error('Error getting aggregated time series:', error);
+            throw error;
+        }
+    }
 }

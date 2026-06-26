@@ -4,9 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import Button from '@/components/shared/Button';
 import RequestAccessDialog from '@/components/shared/RequestAccessDialog';
 import { NAV_ITEMS } from '@/constants/navigation';
+import { useAuth } from '@/app/auth/AuthContext';
 
 function Navbar() {
   const navigate = useNavigate();
+  const { isAuthenticated, isLoading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeHash, setActiveHash] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -69,21 +71,20 @@ function Navbar() {
         </nav>
 
         <div className="hidden h-full items-center border-l border-border pl-5 md:flex lg:pl-8">
-          <div className="mr-5 hidden flex-col items-end leading-none xl:flex">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
-              System
-            </span>
-            <span className="mt-1 flex items-center font-mono text-[10px] uppercase tracking-widest text-text-primary">
-              <span className="mr-2 h-1.5 w-1.5 bg-accent" aria-hidden="true" />
-              Live
-            </span>
-          </div>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
-            Login
-          </Button>
-          <Button variant="primary" size="sm" className="ml-4" onClick={() => setDialogOpen(true)}>
-            Request Access
-          </Button>
+          {!isLoading && isAuthenticated ? (
+            <Button variant="primary" size="sm" onClick={() => navigate('/app/dashboard')}>
+              Dashboard →
+            </Button>
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
+                Login
+              </Button>
+              <Button variant="primary" size="sm" className="ml-4" onClick={() => setDialogOpen(true)}>
+                Request Access
+              </Button>
+            </>
+          )}
         </div>
 
         <button
@@ -111,26 +112,6 @@ function Navbar() {
             className="overflow-hidden border-b border-border bg-background md:hidden"
           >
             <nav className="px-5 py-5 sm:px-8" aria-label="Mobile navigation">
-              <div className="mb-4 grid grid-cols-2 border border-border bg-surface-alt">
-                <div className="border-r border-border p-4">
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
-                    System
-                  </p>
-                  <p className="mt-2 flex items-center font-mono text-[10px] uppercase tracking-widest text-text-primary">
-                    <span className="mr-2 h-1.5 w-1.5 bg-accent" aria-hidden="true" />
-                    Live
-                  </p>
-                </div>
-                <div className="p-4">
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
-                    Mode
-                  </p>
-                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-text-primary">
-                    Monitor
-                  </p>
-                </div>
-              </div>
-
               <div className="border border-border bg-surface">
               {NAV_ITEMS.map((item) => (
                 <a
@@ -157,20 +138,28 @@ function Navbar() {
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-3">
-                <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
-                  Login
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  className="w-full"
-                  onClick={() => {
-                    setDialogOpen(true);
-                    setMobileOpen(false);
-                  }}
-                >
-                  Request Access
-                </Button>
+                {!isLoading && isAuthenticated ? (
+                  <Button variant="primary" size="sm" className="col-span-2 w-full" onClick={() => { navigate('/app/dashboard'); setMobileOpen(false); }}>
+                    Dashboard →
+                  </Button>
+                ) : (
+                  <>
+                    <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
+                      Login
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => {
+                        setDialogOpen(true);
+                        setMobileOpen(false);
+                      }}
+                    >
+                      Request Access
+                    </Button>
+                  </>
+                )}
               </div>
             </nav>
           </motion.div>

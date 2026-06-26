@@ -48,7 +48,6 @@ function App() {
             <Route path="organizations/:orgId" element={<RoleRoute allowedRoles={['super_admin']}><OrgDetailPage /></RoleRoute>} />
             <Route path="settings" element={<RoleRoute allowedRoles={['super_admin']}><SettingsPage /></RoleRoute>} />
             <Route path="live-traffic" element={<LiveTrafficPage />} />
-            <Route path="archive" element={<ComingSoonPage title="Archive" />} />
             <Route path="documentation" element={<ComingSoonPage title="Documentation" />} />
           </Route>
 
