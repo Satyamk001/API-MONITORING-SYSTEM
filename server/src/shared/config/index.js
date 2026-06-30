@@ -24,6 +24,7 @@ const config = {
         user: process.env.PG_USER || 'postgres',
         password: process.env.PG_PASSWORD || 'postgres',
     },
+    neonDb: process.env.NEON_DB_URL,
 
     // RabbitMQ
     rabbitmq: {

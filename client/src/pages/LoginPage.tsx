@@ -28,6 +28,7 @@ export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Redirect already-authenticated users to the dashboard
   useEffect(() => {
@@ -45,7 +46,10 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    
     setError('');
+    setIsSubmitting(true);
 
     try {
       if (isDemo) {
@@ -58,6 +62,7 @@ export default function LoginPage() {
       navigate('/app/dashboard');
     } catch (err: any) {
       setError(err.message || 'Authentication failed');
+      setIsSubmitting(false); // Only re-enable on error, otherwise we navigate away
     }
   };
 
@@ -199,8 +204,8 @@ export default function LoginPage() {
               </div>
 
               <div className="pt-4">
-                <Button type="submit" variant="primary" className="w-full py-4">
-                  Authenticate →
+                <Button type="submit" variant="primary" className="w-full py-4" disabled={isSubmitting}>
+                  {isSubmitting ? 'Authenticating...' : 'Authenticate →'}
                 </Button>
               </div>
             </form>

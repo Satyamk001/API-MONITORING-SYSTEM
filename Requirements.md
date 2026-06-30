@@ -57,8 +57,7 @@ Create reusable infrastructure that future pages can leverage.
 
 ## New Requirements
 
-Login at navbar is not properly visible , system live is just static (remove this )
-login and request access should be dynamically rendered based on user logged in or not
+user is able to click multiple time authenticate button in login page and multiple times api is gettign called, make a implementation plan to fix this
 
 see this for reference
 D:\Satyam (CE00172125)\learn\api_monitoring\API-Monitoring-System\BACKEND_CODEBASE_MINDMAP.md
