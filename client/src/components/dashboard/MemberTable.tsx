@@ -110,13 +110,13 @@ export function MemberTable({ members }: MemberTableProps) {
                   </td>
                   {canManage && (
                     <td className="px-6 py-4 text-right">
-                      {m.role !== 'super_admin' && m._id !== user?.userId && (
+                      {m.role !== 'super_admin' && m._id !== user?._id && m.clientId && (
                         <button
                           onClick={() => {
                             const newRole = m.role === 'client_admin' ? 'client_viewer' : 'client_admin';
                             if (window.confirm(`Change ${m.username} to ${newRole}?`)) {
                               import('@/services/clientService').then(mod => {
-                                mod.clientService.updateClientUser(m.clientId, m._id, { role: newRole })
+                                mod.clientService.updateClientUser(m.clientId!, m._id, { role: newRole })
                                   .then(() => window.location.reload());
                               });
                             }
@@ -126,12 +126,12 @@ export function MemberTable({ members }: MemberTableProps) {
                           Toggle Role
                         </button>
                       )}
-                      {m.role !== 'super_admin' && m._id !== user?.userId && (
+                      {m.role !== 'super_admin' && m._id !== user?._id && m.clientId && (
                         <button
                           onClick={() => {
                             if (window.confirm(`Are you sure you want to deactivate ${m.username}?`)) {
                               import('@/services/clientService').then(mod => {
-                                mod.clientService.deactivateClientUser(m.clientId, m._id)
+                                mod.clientService.deactivateClientUser(m.clientId!, m._id)
                                   .then(() => window.location.reload());
                               });
                             }

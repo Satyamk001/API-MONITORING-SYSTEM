@@ -7,9 +7,10 @@ interface ChatWindowProps {
   isTyping: boolean;
   onSendMessage: (content: string) => void;
   onClose: () => void;
+  onClear: () => void;
 }
 
-function ChatWindow({ messages, isTyping, onSendMessage, onClose }: ChatWindowProps) {
+function ChatWindow({ messages, isTyping, onSendMessage, onClose, onClear }: ChatWindowProps) {
   const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -50,17 +51,31 @@ function ChatWindow({ messages, isTyping, onSendMessage, onClose }: ChatWindowPr
           <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-dark-panel-text">
             APIScope Assistant
           </span>
+          <span className="ml-2 bg-accent/20 text-accent px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-widest border border-accent/50">
+            DEMO MODE
+          </span>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-text-muted transition-colors hover:text-white"
-          aria-label="Close chat"
-        >
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onClear}
+            className="text-text-muted transition-colors hover:text-accent font-mono text-[9px] uppercase tracking-widest"
+            aria-label="Clear chat"
+          >
+            Clear
+          </button>
+          <div className="w-px h-3 bg-dark-panel-border" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-text-muted transition-colors hover:text-white"
+            aria-label="Close chat"
+          >
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Messages */}

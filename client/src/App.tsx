@@ -11,6 +11,7 @@ import ApiKeysPage from '@/pages/ApiKeysPage';
 import OrgSettingsPage from '@/pages/OrgSettingsPage';
 import SettingsPage from '@/pages/SettingsPage';
 import ChatWidget from '@/components/chat/ChatWidget';
+import { ToastContainer } from '@/components/shared/ToastContainer';
 
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
 const ComingSoonPage = lazy(() => import('@/pages/ComingSoonPage'));
@@ -56,6 +57,7 @@ function App() {
         </Routes>
       </Suspense>
       <ChatWidget />
+      <ToastContainer />
     </AuthProvider>
   );
 }
