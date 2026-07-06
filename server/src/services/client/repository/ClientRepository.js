@@ -103,6 +103,45 @@ class MongoClientRepository extends BaseClientRepository {
             throw error;
         }
     }
+
+    /**
+     * Update a client by ID
+     * @param {string} clientId
+     * @param {Object} updateData
+     * @returns {Promise<Object|null>}
+     */
+    async updateById(clientId, updateData) {
+        try {
+            const client = await this.model.findByIdAndUpdate(
+                clientId,
+                { $set: updateData },
+                { new: true, runValidators: true }
+            );
+            return client;
+        } catch (error) {
+            logger.error('Error updating client in db by id', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Soft delete a client by ID (deactivate)
+     * @param {string} clientId
+     * @returns {Promise<Object|null>}
+     */
+    async deactivateById(clientId) {
+        try {
+            const client = await this.model.findByIdAndUpdate(
+                clientId,
+                { $set: { isActive: false } },
+                { new: true }
+            );
+            return client;
+        } catch (error) {
+            logger.error('Error deactivating client in db by id', error);
+            throw error;
+        }
+    }
 }
 
 

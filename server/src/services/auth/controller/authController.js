@@ -131,4 +131,23 @@ export class AuthController {
             next(error)
         }
     }
+
+    /**
+     * Changes the password of the currently logged-in user.
+     * @param {Request} req - The request object containing current and new password.
+     * @param {Response} res - The response object.
+     * @param {Function} next - The next middleware.
+     */
+    async changePassword(req, res, next) {
+        try {
+            const userId = req.user.userId;
+            const { currentPassword, newPassword } = req.body;
+            
+            const response = await this.authService.changePassword(userId, currentPassword, newPassword);
+
+            res.status(200).json(ResponseFormatter.success(null, response.message, 200));
+        } catch (error) {
+            next(error);
+        }
+    }
 }

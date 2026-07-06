@@ -8,6 +8,7 @@ import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
 import Drawer from '@/components/shared/Drawer';
+import ConfirmDialog from '@/components/shared/ConfirmDialog';
 
 export default function OrganizationsPage() {
   const navigate = useNavigate();
@@ -19,6 +20,9 @@ export default function OrganizationsPage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
+
+  const [orgToDelete, setOrgToDelete] = useState<{ id: string, name: string } | null>(null);
+  const [deleteError, setDeleteError] = useState('');
 
   const createMutation = useMutation({
     mutationFn: () => clientService.createClient(formData),
@@ -35,6 +39,21 @@ export default function OrganizationsPage() {
         : (err.message || 'Failed to create organization');
       setFormError(msg);
     },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => clientService.deleteClient(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      setOrgToDelete(null);
+      setDeleteError('');
+    },
+    onError: (err: any) => {
+      const msg = err.errors && err.errors.length > 0
+        ? err.errors.join('. ')
+        : (err.message || 'Failed to delete organization');
+      setDeleteError(msg);
+    }
   });
 
   const validateForm = () => {
@@ -154,9 +173,15 @@ export default function OrganizationsPage() {
                       <td className="px-6 py-4 text-right">
                         <button
                           onClick={() => navigate(`/app/organizations/${org._id}`)}
-                          className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-accent transition-colors"
+                          className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-accent transition-colors ml-4"
                         >
                           Manage →
+                        </button>
+                        <button
+                          onClick={() => setOrgToDelete({ id: org._id, name: org.name })}
+                          className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-[#c73d25] transition-colors ml-4"
+                        >
+                          Delete
                         </button>
                       </td>
                     </tr>
@@ -268,6 +293,21 @@ export default function OrganizationsPage() {
           </form>
         </div>
       </Drawer>
+
+      <ConfirmDialog
+        open={!!orgToDelete}
+        onClose={() => { setOrgToDelete(null); setDeleteError(''); }}
+        onConfirm={() => orgToDelete && deleteMutation.mutate(orgToDelete.id)}
+        title="DELETE ORGANIZATION"
+        message={`Are you sure you want to delete ${orgToDelete?.name}? This will deactivate all associated users and revoke all API keys.`}
+        confirmLabel="Delete Organization"
+        isLoading={deleteMutation.isPending}
+      />
+      {deleteError && (
+        <div className="fixed bottom-4 right-4 bg-[#c73d25] text-white p-4 font-mono text-xs z-50">
+          {deleteError}
+        </div>
+      )}
     </RoleGate>
   );
 }

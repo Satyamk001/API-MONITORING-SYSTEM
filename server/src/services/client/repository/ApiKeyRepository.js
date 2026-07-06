@@ -88,6 +88,60 @@ class MongoApiKeyRepository extends BaseApiKeyRepository {
             throw error;
         }
     }
+
+    /**
+     * Find API key by UUID keyId
+     * @param {string} keyId - API key UUID
+     * @returns {Promise<Object|null>}
+     */
+    async findByKeyId(keyId) {
+        try {
+            const apiKey = await this.model.findOne({ keyId }).populate('clientId');
+            return apiKey;
+        } catch (error) {
+            logger.error('Error finding API key by keyId:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Revoke an API key by its UUID keyId
+     * @param {string} keyId - API key UUID
+     * @returns {Promise<Object|null>}
+     */
+    async revokeByKeyId(keyId) {
+        try {
+            const apiKey = await this.model.findOneAndUpdate(
+                { keyId },
+                { $set: { isActive: false } },
+                { new: true }
+            );
+            return apiKey;
+        } catch (error) {
+            logger.error('Error revoking API key:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Update an API key by its UUID keyId (useful for rotation)
+     * @param {string} keyId - API key UUID
+     * @param {Object} updateData - Data to update
+     * @returns {Promise<Object|null>}
+     */
+    async updateByKeyId(keyId, updateData) {
+        try {
+            const apiKey = await this.model.findOneAndUpdate(
+                { keyId },
+                { $set: updateData },
+                { new: true, runValidators: true }
+            );
+            return apiKey;
+        } catch (error) {
+            logger.error('Error updating API key:', error);
+            throw error;
+        }
+    }
 }
 
 export default new MongoApiKeyRepository();

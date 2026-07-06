@@ -113,6 +113,45 @@ class MongoUserRepository extends BaseRepository {
             throw error;
         }
     }
+
+    /**
+     * Update user by ID
+     * @param {string} userId
+     * @param {Object} updateData
+     * @returns {Promise<Object|null>}
+     */
+    async updateById(userId, updateData) {
+        try {
+            const user = await this.model.findByIdAndUpdate(
+                userId,
+                { $set: updateData },
+                { new: true, runValidators: true }
+            ).select('-password');
+            return user;
+        } catch (error) {
+            logger.error('Error updating user in db by id', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Soft delete a user by ID
+     * @param {string} userId
+     * @returns {Promise<Object|null>}
+     */
+    async deactivateById(userId) {
+        try {
+            const user = await this.model.findByIdAndUpdate(
+                userId,
+                { $set: { isActive: false } },
+                { new: true }
+            ).select('-password');
+            return user;
+        } catch (error) {
+            logger.error('Error deactivating user in db by id', error);
+            throw error;
+        }
+    }
 }
 
 export default new MongoUserRepository()

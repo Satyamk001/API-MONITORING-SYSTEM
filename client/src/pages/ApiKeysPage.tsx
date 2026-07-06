@@ -7,6 +7,7 @@ import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
 import Drawer from '@/components/shared/Drawer';
+import ConfirmDialog from '@/components/shared/ConfirmDialog';
 
 export default function ApiKeysPage() {
   const { user } = useAuth();
@@ -20,6 +21,9 @@ export default function ApiKeysPage() {
   const [keyForm, setKeyForm] = useState({ name: '', environment: 'production', description: '' });
   const [keyFormError, setKeyFormError] = useState('');
   const [createdKey, setCreatedKey] = useState<string | null>(null);
+
+  const [keyAction, setKeyAction] = useState<{ id: string, name: string, action: 'revoke' | 'rotate' } | null>(null);
+  const [actionError, setActionError] = useState('');
 
   const createKeyMutation = useMutation({
     mutationFn: () => {
@@ -50,6 +54,34 @@ export default function ApiKeysPage() {
     setCreatedKey(null);
     createKeyMutation.mutate();
   };
+
+  const actionMutation = useMutation({
+    mutationFn: async ({ id, action }: { id: string, action: 'revoke' | 'rotate' }) => {
+      if (!clientId) throw new Error('Client ID not found');
+      if (action === 'revoke') {
+        return clientService.revokeApiKey(clientId, id);
+      } else {
+        return clientService.rotateApiKey(clientId, id);
+      }
+    },
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['apiKeys', clientId] });
+      setKeyAction(null);
+      setActionError('');
+      
+      // If rotated, show the new key in the drawer
+      if (variables.action === 'rotate' && data.data?.keyValue) {
+        setCreatedKey(data.data.keyValue);
+        setShowCreateForm(true); // Open drawer just to show the key
+      }
+    },
+    onError: (err: any) => {
+      const msg = err.errors && err.errors.length > 0
+        ? err.errors.join('. ')
+        : (err.message || 'Failed to perform action on API key');
+      setActionError(msg);
+    }
+  });
 
   return (
     <div className="space-y-12 pb-12">
@@ -107,6 +139,9 @@ export default function ApiKeysPage() {
                     <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Environment</th>
                     <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Status</th>
                     <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Created</th>
+                    {canCreate && (
+                      <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted text-right">Actions</th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -130,6 +165,26 @@ export default function ApiKeysPage() {
                       <td className="px-6 py-4 font-mono text-[9px] tracking-widest text-text-muted">
                         {key.createdAt ? new Date(key.createdAt).toLocaleDateString() : '—'}
                       </td>
+                      {canCreate && (
+                        <td className="px-6 py-4 text-right">
+                          {key.isActive !== false && (
+                            <>
+                              <button
+                                onClick={() => setKeyAction({ id: key.keyId, name: key.name, action: 'rotate' })}
+                                className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-accent transition-colors mr-4"
+                              >
+                                Rotate
+                              </button>
+                              <button
+                                onClick={() => setKeyAction({ id: key.keyId, name: key.name, action: 'revoke' })}
+                                className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-[#c73d25] transition-colors"
+                              >
+                                Revoke
+                              </button>
+                            </>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -157,14 +212,16 @@ export default function ApiKeysPage() {
 
             {createdKey && (
               <div className="mb-8 border border-accent bg-accent/5 p-4">
-                <p className="font-mono text-[9px] uppercase tracking-widest text-accent mb-2 font-bold">API Key Created — Copy It Now (shown only once)</p>
+                <p className="font-mono text-[9px] uppercase tracking-widest text-accent mb-2 font-bold">API Key {keyAction?.action === 'rotate' ? 'Rotated' : 'Created'} — Copy It Now (shown only once)</p>
                 <code className="block font-mono text-sm text-text-primary bg-background border border-border p-3 break-all select-all">
                   {createdKey}
                 </code>
               </div>
             )}
 
-            <form onSubmit={handleCreateKey} className="space-y-6">
+            {/* Hide form if we are just showing the rotated key */}
+            {!keyAction?.action && (
+              <form onSubmit={handleCreateKey} className="space-y-6">
               <div className="space-y-6">
                 <div>
                   <label className="mb-2 block font-mono text-[9px] uppercase tracking-widest text-text-muted">Key Name *</label>
@@ -216,8 +273,27 @@ export default function ApiKeysPage() {
                 </Button>
               </div>
             </form>
+            )}
           </div>
         </Drawer>
+      )}
+
+      <ConfirmDialog
+        open={!!keyAction}
+        onClose={() => { setKeyAction(null); setActionError(''); }}
+        onConfirm={() => keyAction && actionMutation.mutate({ id: keyAction.id, action: keyAction.action })}
+        title={keyAction?.action === 'revoke' ? 'REVOKE API KEY' : 'ROTATE API KEY'}
+        message={keyAction?.action === 'revoke' 
+          ? `Are you sure you want to revoke ${keyAction.name}? Any services using this key will immediately lose access.`
+          : `Are you sure you want to rotate ${keyAction.name}? A new key value will be generated, and the old one will instantly stop working.`
+        }
+        confirmLabel={keyAction?.action === 'revoke' ? 'Revoke Key' : 'Rotate Key'}
+        isLoading={actionMutation.isPending}
+      />
+      {actionError && (
+        <div className="fixed bottom-4 right-4 bg-[#c73d25] text-white p-4 font-mono text-xs z-50">
+          {actionError}
+        </div>
       )}
     </div>
   );

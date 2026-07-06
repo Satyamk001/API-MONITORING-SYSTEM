@@ -46,3 +46,11 @@ export const loginSchema = {
     username: { required: true },
     password: { required: true },
 };
+
+/**
+ * Validation schema for changing password.
+ */
+export const changePasswordSchema = {
+    currentPassword: { required: true },
+    newPassword: { required: true, minLength: 6 },
+};
