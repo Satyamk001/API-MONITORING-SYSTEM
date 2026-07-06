@@ -40,7 +40,7 @@ export class ProcessorService {
             });
 
             // STEP 1: save data to MongoDB
-            // Yeh succeed hoga ya fir pura operation fail hoga
+            // This must succeed or the entire operation fails
             await this.apiHitRepository.save(eventData)
             rawEventSaved = true;
 
@@ -48,8 +48,7 @@ export class ProcessorService {
                 eventId: eventData.eventId
             });
 
-            // STEP 2: PG Main data upsert karege;
-            // Agar ye fail ho gaya, to ham pure operation ko fail nhi karege!
+            // STEP 2: Upsert aggregated metrics to PostgreSQL. Non-critical — failure won't roll back the raw event save.
 
             await this._updateMetricsWithFallback(eventData);
 
@@ -77,7 +76,7 @@ export class ProcessorService {
             // Calc. time bucket
             const timeBucket = this.getTimeBucket(eventData.timestamp, "hour") // [12:00-12:59] [1:00 - 1:59]
 
-            // data prep. karege
+            // Prepare metrics data for upsert
             const metricsData = {
                 clientId: eventData.clientId.toString(),
                 serviceName: eventData.serviceName,
@@ -101,10 +100,10 @@ export class ProcessorService {
         }
     }
 
-    async cleanupOldEvents(daysToKeeep = 30) {
+    async cleanupOldEvents(daysToKeep = 30) {
         try {
             let cutoffDate = new Date();
-            cutoffDate.setDate(cutoffDate.getDate() - daysToKeeep);
+            cutoffDate.setDate(cutoffDate.getDate() - daysToKeep);
 
             const deletedCount = await this.apiHitRepository.deleteOldHits(cutoffDate)
             return deletedCount;

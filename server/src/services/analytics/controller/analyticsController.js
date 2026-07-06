@@ -134,7 +134,7 @@ export class AnalyticsController {
             const dashboard = {
                 stats,
                 topEndpoints,
-                recentActitivy: recentTimeSeries
+                recentActivity: recentTimeSeries
             }
 
             res.status(200).json(

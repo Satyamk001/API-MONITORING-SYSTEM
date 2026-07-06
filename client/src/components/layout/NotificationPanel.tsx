@@ -18,7 +18,7 @@ export function NotificationPanel({ open, onClose }: NotificationPanelProps) {
   const { data, isLoading } = useDashboard(dashboardClientId);
   
   // Derive notifications from recent activity where errors > 0 or just high traffic
-  const recentActivity = data?.recentActitivy || [];
+  const recentActivity = data?.recentActivity || [];
   
   const notifications = recentActivity
     .filter(activity => activity.errorHits > 0 || activity.totalHits > 1000)

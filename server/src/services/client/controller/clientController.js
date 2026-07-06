@@ -119,7 +119,7 @@ export class ClientController {
         try {
             const { clientId } = req.params;
             const client = await this.clientService.getClientById(clientId, req.user);
-            console.log("HIT"); return res.status(200).json(ResponseFormatter.success(client, "Client retrieved successfully", 200));
+            return res.status(200).json(ResponseFormatter.success(client, "Client retrieved successfully", 200));
         } catch (error) {
             next(error);
         }

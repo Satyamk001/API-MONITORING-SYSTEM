@@ -1,4 +1,4 @@
-// yaha pr basically ham global level ka config likhege!!
+// Global configuration — reads from environment variables
 
 import dotenv from "dotenv"
 
@@ -36,7 +36,7 @@ const config = {
     },
 
     jwt: {
-        secret: process.env.JWT_SECRET || "SABKA_VALINTINE_WEEK_KAISE_JA_RAHA_HAI",
+        secret: process.env.JWT_SECRET,
         expiresIn: process.env.JWT_EXPIRES_IN || '24h',
     },
 

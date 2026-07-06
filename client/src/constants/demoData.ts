@@ -48,7 +48,7 @@ export interface DashboardResponseData {
     errorHits: number;
     errorRate: string;
   }>;
-  recentActitivy: Array<{
+  recentActivity: Array<{
     serviceName: string;
     endpoint: string;
     method: string;
@@ -283,7 +283,7 @@ export const dashboardResponse = createResponse<DashboardResponseData>({
       errorRate: "0.12"
     }
   ],
-  recentActitivy: generateTimeSeries()
+  recentActivity: generateTimeSeries()
 });
 
 export const demoApiKeysResponse = createResponse<ApiKeyData[]>([

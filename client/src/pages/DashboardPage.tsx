@@ -108,11 +108,10 @@ export default function DashboardPage() {
   }
 
   const stats = data.stats || { totalHits: 0, errorHits: 0, avgLatency: "0" };
-  const recentActitivy = data.recentActitivy || [];
-  const topEndpoints = data.topEndpoints || [];
+  const recentActivity = data.recentActivity || [];
 
-  const successHistory = recentActitivy.map(a => a.totalHits).slice(-15);
-  const errorHistory = recentActitivy.map(a => a.errorHits).slice(-15);
+  const successHistory = recentActivity.map(a => a.totalHits).slice(-15);
+  const errorHistory = recentActivity.map(a => a.errorHits).slice(-15);
 
   const windowLabel = window === '1h' ? 'LAST HOUR' : window === '24h' ? 'LAST 24 HOURS' : 'LAST 7 DAYS';
 
@@ -189,7 +188,7 @@ export default function DashboardPage() {
           <div>
             <SectionLabel number="02" text="SUCCESS THROUGHPUT" />
             <BarChart
-              data={recentActitivy}
+              data={recentActivity}
               variant="success"
               title="TELEMETRY 01"
               subtitle="INGESTION"
@@ -201,7 +200,7 @@ export default function DashboardPage() {
           <div>
             <SectionLabel number="03" text="ERROR VELOCITY" />
             <BarChart
-              data={recentActitivy}
+              data={recentActivity}
               variant="error"
               title="TELEMETRY 02"
               subtitle="EXCEPTIONS"

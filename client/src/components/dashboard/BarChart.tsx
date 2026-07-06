@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DashboardResponseData } from '@/constants/demoData';
 
 interface BarChartProps {
-  data: DashboardResponseData['recentActitivy'];
+  data: DashboardResponseData['recentActivity'];
   variant: 'success' | 'error';
   title: string;
   subtitle: string;
