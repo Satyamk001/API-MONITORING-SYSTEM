@@ -67,6 +67,7 @@ function ChatWidget() {
             isTyping={isTyping}
             onSendMessage={handleSendMessage}
             onClose={handleClose}
+            onClear={() => setMessages([INITIAL_MESSAGE])}
           />
         )}
       </AnimatePresence>

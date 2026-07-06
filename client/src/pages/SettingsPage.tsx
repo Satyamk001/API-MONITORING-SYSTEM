@@ -3,9 +3,16 @@ import { RoleGate } from '@/app/auth/AuthContext';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
+import { useToast } from '@/hooks/useToast';
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('GENERAL');
+  const { toast } = useToast();
+  
+  const handleSaveGeneral = () => {
+    // In a real implementation this would call an API
+    toast.success('General platform settings updated successfully');
+  };
 
   return (
     <RoleGate allowedRoles={['super_admin']} fallback={<div className="font-mono text-xs uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-4">Access Denied: Root Privilege Required</div>}>
@@ -60,7 +67,9 @@ export default function SettingsPage() {
                 <div className="flex items-center gap-2 mb-8 border-b border-border pb-4">
                   <span className="h-2 w-2 bg-accent" />
                   <h3 className="font-mono text-[10px] uppercase tracking-widest text-text-primary font-bold">
-                    {activeTab === 'GENERAL' ? 'General Configuration' : 'Coming Soon'}
+                    {activeTab === 'GENERAL' ? 'General Configuration' : 
+                     activeTab === 'SECURITY' ? 'Security Policy' : 
+                     activeTab === 'RETENTION' ? 'Data Retention' : 'Webhook Registry'}
                   </h3>
                 </div>
 
@@ -82,15 +91,50 @@ export default function SettingsPage() {
                     </div>
 
                     <div className="pt-4">
-                      <Button variant="primary">
+                      <Button variant="primary" onClick={handleSaveGeneral}>
                         Persist Changes
                       </Button>
                     </div>
                   </div>
-                ) : (
-                  <div className="py-12">
+                ) : activeTab === 'SECURITY' ? (
+                  <div className="space-y-6">
                     <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted border-l-2 border-border pl-4">
-                      Module not yet initialized. Please check back in a future release.
+                      Global security policies are strictly enforced at the gateway level.
+                    </p>
+                    <div className="border border-border bg-background p-4">
+                      <div className="mb-4">
+                        <label className="block font-mono text-[9px] uppercase tracking-widest text-text-muted mb-1">JWT Expiry Policy</label>
+                        <div className="font-mono text-sm">24 Hours</div>
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[9px] uppercase tracking-widest text-text-muted mb-1">Allowed CORS Origins</label>
+                        <div className="font-mono text-sm">* (Wildcard in Demo Mode)</div>
+                      </div>
+                    </div>
+                  </div>
+                ) : activeTab === 'RETENTION' ? (
+                  <div className="space-y-6">
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted border-l-2 border-border pl-4">
+                      Default data retention limits for all incoming telemetry.
+                    </p>
+                    <div className="border border-border bg-background p-4">
+                      <div className="mb-4">
+                        <label className="block font-mono text-[9px] uppercase tracking-widest text-text-muted mb-1">Raw Request Logs (MongoDB)</label>
+                        <div className="font-mono text-sm">7 Days Default</div>
+                      </div>
+                      <div>
+                        <label className="block font-mono text-[9px] uppercase tracking-widest text-text-muted mb-1">Aggregated Metrics (PostgreSQL)</label>
+                        <div className="font-mono text-sm">90 Days Default</div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="py-12 text-center">
+                    <span className="inline-block px-3 py-1 bg-accent/10 text-accent font-mono text-[10px] uppercase tracking-widest border border-accent/20 mb-4">
+                      Module Status: Planned
+                    </span>
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted max-w-md mx-auto">
+                      The Webhook Registry will allow you to configure HTTP endpoints to receive real-time alerts for error rate spikes and system anomalies.
                     </p>
                   </div>
                 )}

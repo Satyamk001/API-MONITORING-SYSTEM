@@ -9,10 +9,12 @@ import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
 import Drawer from '@/components/shared/Drawer';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
+import { useToast } from '@/hooks/useToast';
 
 export default function OrganizationsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const { data: orgs, isLoading, error } = useOrganizations();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -32,6 +34,7 @@ export default function OrganizationsPage() {
       setFormData({ name: '', email: '', description: '', website: '' });
       setErrors({});
       setFormError('');
+      toast.success('Organization onboarded successfully');
     },
     onError: (err: any) => {
       const msg = err.errors && err.errors.length > 0
@@ -47,12 +50,14 @@ export default function OrganizationsPage() {
       queryClient.invalidateQueries({ queryKey: ['organizations'] });
       setOrgToDelete(null);
       setDeleteError('');
+      toast.success('Organization deleted successfully');
     },
     onError: (err: any) => {
       const msg = err.errors && err.errors.length > 0
         ? err.errors.join('. ')
         : (err.message || 'Failed to delete organization');
       setDeleteError(msg);
+      toast.error(msg);
     }
   });
 
@@ -303,11 +308,6 @@ export default function OrganizationsPage() {
         confirmLabel="Delete Organization"
         isLoading={deleteMutation.isPending}
       />
-      {deleteError && (
-        <div className="fixed bottom-4 right-4 bg-[#c73d25] text-white p-4 font-mono text-xs z-50">
-          {deleteError}
-        </div>
-      )}
     </RoleGate>
   );
 }

@@ -6,9 +6,11 @@ import { clientService } from '@/services/clientService';
 import SectionLabel from '@/components/shared/SectionLabel';
 import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
+import { useToast } from '@/hooks/useToast';
 
 export default function OrgSettingsPage() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const { data: org, isLoading, error } = useOrgDetails(user?.clientId);
   const queryClient = useQueryClient();
 
@@ -56,8 +58,10 @@ export default function OrgSettingsPage() {
       ]);
       queryClient.invalidateQueries({ queryKey: ['org', user?.clientId] });
       setIsEditing(false);
+      toast.success('Organization settings updated successfully');
     } catch (err: any) {
       setUpdateError(err.message || 'Failed to update settings');
+      toast.error(err.message || 'Failed to update settings');
     }
   };
 

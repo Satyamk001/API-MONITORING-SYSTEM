@@ -107,11 +107,13 @@ export default function DashboardPage() {
     return <div className="flex h-64 items-center justify-center font-mono text-sm text-accent">Error loading telemetry data</div>;
   }
 
-  const stats = data.stats || { totalHits: 0, errorHits: 0, avgLatency: "0" };
+  const stats = data.stats || { totalHits: 0, errorHits: 0, avgLatency: 0 };
   const recentActivity = data.recentActivity || [];
+  const topEndpoints = data.topEndpoints || [];
 
   const successHistory = recentActivity.map(a => a.totalHits).slice(-15);
   const errorHistory = recentActivity.map(a => a.errorHits).slice(-15);
+  const latencyHistory = recentActivity.map(a => parseFloat(a.avgLatency) || 0).slice(-15);
 
   const windowLabel = window === '1h' ? 'LAST HOUR' : window === '24h' ? 'LAST 24 HOURS' : 'LAST 7 DAYS';
 
@@ -165,7 +167,7 @@ export default function DashboardPage() {
               unit="MS AVG"
               subtitle="MEAN PROCESSING LATENCY"
             >
-              <Sparkline values={[42, 38, 45, 52, 40, 39, 44, 48, 42, 40, 45, 41, 43, 38, 41]} />
+              <Sparkline values={latencyHistory} />
             </StatCard>
           </div>
           <div className="border-t md:border-t-0 border-border">

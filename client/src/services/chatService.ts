@@ -11,12 +11,31 @@ const MOCK_RESPONSES = [
   "To monitor a new service, generate an API key and include it as the x-api-key header in your POST /api/hit requests.",
 ];
 
-let responseIndex = 0;
-
 export async function sendMessage(message: string): Promise<string> {
   await new Promise((resolve) => setTimeout(resolve, 600 + Math.random() * 600));
 
-  const response = MOCK_RESPONSES[responseIndex % MOCK_RESPONSES.length];
-  responseIndex++;
-  return response;
+  const lowerMsg = message.toLowerCase();
+  
+  if (lowerMsg.includes('key') || lowerMsg.includes('api key')) {
+    return MOCK_RESPONSES[1];
+  } else if (lowerMsg.includes('error') || lowerMsg.includes('rate')) {
+    return MOCK_RESPONSES[2];
+  } else if (lowerMsg.includes('pipeline') || lowerMsg.includes('process') || lowerMsg.includes('architecture')) {
+    return MOCK_RESPONSES[3];
+  } else if (lowerMsg.includes('endpoint') || lowerMsg.includes('metric') || lowerMsg.includes('latency')) {
+    return MOCK_RESPONSES[4];
+  } else if (lowerMsg.includes('environment') || lowerMsg.includes('scope')) {
+    return MOCK_RESPONSES[5];
+  } else if (lowerMsg.includes('role') || lowerMsg.includes('admin') || lowerMsg.includes('viewer')) {
+    return MOCK_RESPONSES[6];
+  } else if (lowerMsg.includes('store') || lowerMsg.includes('database') || lowerMsg.includes('mongo') || lowerMsg.includes('postgres')) {
+    return MOCK_RESPONSES[7];
+  } else if (lowerMsg.includes('monitor') || lowerMsg.includes('service') || lowerMsg.includes('header')) {
+    return MOCK_RESPONSES[9];
+  } else if (lowerMsg.includes('hello') || lowerMsg.includes('hi') || lowerMsg.includes('hey')) {
+    return MOCK_RESPONSES[0];
+  }
+
+  // Fallback
+  return MOCK_RESPONSES[8];
 }

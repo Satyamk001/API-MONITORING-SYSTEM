@@ -8,10 +8,12 @@ import RevealWrapper from '@/components/animations/RevealWrapper';
 import Button from '@/components/shared/Button';
 import Drawer from '@/components/shared/Drawer';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
+import { useToast } from '@/hooks/useToast';
 
 export default function ApiKeysPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const clientId = user?.clientId;
   const { data: apiKeys, isLoading } = useApiKeys(clientId);
 
@@ -35,6 +37,7 @@ export default function ApiKeysPage() {
       setCreatedKey(data.data?.keyValue || null);
       setKeyForm({ name: '', environment: 'production', description: '' });
       setKeyFormError('');
+      toast.success('API key generated successfully');
     },
     onError: (err: any) => {
       const msg = err.errors && err.errors.length > 0
@@ -73,6 +76,9 @@ export default function ApiKeysPage() {
       if (variables.action === 'rotate' && data.data?.keyValue) {
         setCreatedKey(data.data.keyValue);
         setShowCreateForm(true); // Open drawer just to show the key
+        toast.success('API key rotated successfully');
+      } else if (variables.action === 'revoke') {
+        toast.success('API key revoked successfully');
       }
     },
     onError: (err: any) => {
@@ -80,6 +86,7 @@ export default function ApiKeysPage() {
         ? err.errors.join('. ')
         : (err.message || 'Failed to perform action on API key');
       setActionError(msg);
+      toast.error(msg);
     }
   });
 
@@ -284,17 +291,12 @@ export default function ApiKeysPage() {
         onConfirm={() => keyAction && actionMutation.mutate({ id: keyAction.id, action: keyAction.action })}
         title={keyAction?.action === 'revoke' ? 'REVOKE API KEY' : 'ROTATE API KEY'}
         message={keyAction?.action === 'revoke' 
-          ? `Are you sure you want to revoke ${keyAction.name}? Any services using this key will immediately lose access.`
-          : `Are you sure you want to rotate ${keyAction.name}? A new key value will be generated, and the old one will instantly stop working.`
+          ? `Are you sure you want to revoke ${keyAction?.name}? Any services using this key will immediately lose access.`
+          : `Are you sure you want to rotate ${keyAction?.name}? A new key value will be generated, and the old one will instantly stop working.`
         }
         confirmLabel={keyAction?.action === 'revoke' ? 'Revoke Key' : 'Rotate Key'}
         isLoading={actionMutation.isPending}
       />
-      {actionError && (
-        <div className="fixed bottom-4 right-4 bg-[#c73d25] text-white p-4 font-mono text-xs z-50">
-          {actionError}
-        </div>
-      )}
     </div>
   );
 }
