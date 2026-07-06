@@ -141,4 +141,74 @@ export class ClientController {
             next(error)
         }
     }
+
+    async updateClient(req, res, next) {
+        try {
+            const { clientId } = req.params;
+            const updatedClient = await this.clientService.updateClient(clientId, req.body, req.user);
+            return res.status(200).json(ResponseFormatter.success(updatedClient, "Client updated successfully", 200));
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async deleteClient(req, res, next) {
+        try {
+            const { clientId } = req.params;
+            const response = await this.clientService.deleteClient(clientId, req.user);
+            return res.status(200).json(ResponseFormatter.success(null, response.message, 200));
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async updateClientSettings(req, res, next) {
+        try {
+            const { clientId } = req.params;
+            const updatedClient = await this.clientService.updateClientSettings(clientId, req.body, req.user);
+            return res.status(200).json(ResponseFormatter.success(updatedClient, "Client settings updated successfully", 200));
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async updateClientUser(req, res, next) {
+        try {
+            const { clientId, userId } = req.params;
+            const updatedUser = await this.clientService.updateClientUser(clientId, userId, req.body, req.user);
+            return res.status(200).json(ResponseFormatter.success(updatedUser, "Client user updated successfully", 200));
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async deactivateClientUser(req, res, next) {
+        try {
+            const { clientId, userId } = req.params;
+            const response = await this.clientService.deactivateClientUser(clientId, userId, req.user);
+            return res.status(200).json(ResponseFormatter.success(null, response.message, 200));
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async revokeApiKey(req, res, next) {
+        try {
+            const { clientId, keyId } = req.params;
+            const response = await this.clientService.revokeApiKey(clientId, keyId, req.user);
+            return res.status(200).json(ResponseFormatter.success(null, response.message, 200));
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    async rotateApiKey(req, res, next) {
+        try {
+            const { clientId, keyId } = req.params;
+            const response = await this.clientService.rotateApiKey(clientId, keyId, req.user);
+            return res.status(200).json(ResponseFormatter.success({ keyValue: response.keyValue }, response.message, 200));
+        } catch (error) {
+            next(error);
+        }
+    }
 }

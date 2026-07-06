@@ -4,7 +4,7 @@ import authorize from "../../../shared/middlewares/authorize.js"
 import authenticate from "../../../shared/middlewares/authenticate.js"
 import validate from "../../../shared/middlewares/validate.js";
 import requestLogger from "../../../shared/middlewares/requestLogger.js";
-import { onboardSuperAdminSchema, loginSchema, registrationSchema } from "../validation/authSchema.js";
+import { onboardSuperAdminSchema, loginSchema, registrationSchema, changePasswordSchema } from "../validation/authSchema.js";
 import { APPLICATION_ROLES } from "../../../shared/constants/roles.js";
 
 const router = express.Router();
@@ -40,6 +40,13 @@ router.get("/profile",
 router.get("/logout",
     requestLogger,
     (req, res, next) => authController.logout(req, res, next)
+)
+
+router.post("/change-password",
+    requestLogger,
+    authenticate,
+    validate(changePasswordSchema),
+    (req, res, next) => authController.changePassword(req, res, next)
 )
 
 export default router

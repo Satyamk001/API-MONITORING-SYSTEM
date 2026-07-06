@@ -193,4 +193,35 @@ export class AuthService {
             throw error;
         }
     }
+
+    /**
+     * Change user password
+     * @param {string} userId - The user ID
+     * @param {string} currentPassword - Current password
+     * @param {string} newPassword - New password
+     */
+    async changePassword(userId, currentPassword, newPassword) {
+        try {
+            const user = await this.userRepository.findById(userId);
+            if (!user) {
+                throw new AppError("User not found", 404);
+            }
+
+            const isPasswordValid = await this.comparePassword(currentPassword, user.password);
+            if (!isPasswordValid) {
+                throw new AppError("Invalid current password", 401);
+            }
+
+            // Assign new password, the pre('save') hook will hash it
+            user.password = newPassword;
+            await user.save();
+
+            logger.info("Password changed successfully", { userId });
+
+            return { message: "Password updated successfully" };
+        } catch (error) {
+            logger.error("Error changing password:", error);
+            throw error;
+        }
+    }
 }

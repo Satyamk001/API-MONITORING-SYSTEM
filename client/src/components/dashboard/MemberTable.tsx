@@ -65,17 +65,16 @@ export function MemberTable({ members }: MemberTableProps) {
           <thead>
             <tr className="border-b border-border bg-surface-alt">
               <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Member</th>
-              {/* <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Identity Hash</th> */}
-              {/* <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Access Level</th>
+              <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted">Access Level</th>
               {canManage && (
                 <th className="px-6 py-4 font-mono text-[9px] uppercase tracking-widest text-text-muted text-right">Action</th>
-              )} */}
+              )}
             </tr>
           </thead>
           <tbody>
             {filteredMembers.length === 0 ? (
               <tr>
-                <td colSpan={canManage ? 4 : 3} className="py-24 px-8">
+                <td colSpan={canManage ? 3 : 2} className="py-24 px-8">
                   <div className="max-w-md">
                     <p className="font-mono text-[10px] uppercase tracking-widest text-text-primary font-bold mb-2">No Records Found</p>
                     <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
@@ -98,9 +97,6 @@ export function MemberTable({ members }: MemberTableProps) {
                       </div>
                     </div>
                   </td>
-                  {/* <td className="px-6 py-4">
-                    <span className="font-mono text-[10px] text-text-muted tracking-widest">{m._id}</span>
-                  </td> */}
                   <td className="px-6 py-4">
                     <span className="inline-flex items-center border border-border bg-background px-3 py-1.5 font-mono text-[9px] uppercase tracking-widest text-text-primary">
                       {m.role === 'super_admin' ? (
@@ -112,13 +108,41 @@ export function MemberTable({ members }: MemberTableProps) {
                       )}
                     </span>
                   </td>
-                  {/* {canManage && (
+                  {canManage && (
                     <td className="px-6 py-4 text-right">
-                      <button className="font-mono text-[9px] uppercase tracking-widest text-accent hover:text-[#c73d25] transition-colors">
-                        Manage Identity
-                      </button>
+                      {m.role !== 'super_admin' && m._id !== user?.userId && (
+                        <button
+                          onClick={() => {
+                            const newRole = m.role === 'client_admin' ? 'client_viewer' : 'client_admin';
+                            if (window.confirm(`Change ${m.username} to ${newRole}?`)) {
+                              import('@/services/clientService').then(mod => {
+                                mod.clientService.updateClientUser(m.clientId, m._id, { role: newRole })
+                                  .then(() => window.location.reload());
+                              });
+                            }
+                          }}
+                          className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-accent transition-colors mr-4"
+                        >
+                          Toggle Role
+                        </button>
+                      )}
+                      {m.role !== 'super_admin' && m._id !== user?.userId && (
+                        <button
+                          onClick={() => {
+                            if (window.confirm(`Are you sure you want to deactivate ${m.username}?`)) {
+                              import('@/services/clientService').then(mod => {
+                                mod.clientService.deactivateClientUser(m.clientId, m._id)
+                                  .then(() => window.location.reload());
+                              });
+                            }
+                          }}
+                          className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-[#c73d25] transition-colors"
+                        >
+                          Deactivate
+                        </button>
+                      )}
                     </td>
-                  )} */}
+                  )}
                 </tr>
               ))
             )}

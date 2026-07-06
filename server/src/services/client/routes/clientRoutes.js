@@ -1,6 +1,15 @@
 import express from "express";
 import clientDependencies from "../Dependencies/dependencies.js"
 import authenticate from "../../../shared/middlewares/authenticate.js"
+import validate from "../../../shared/middlewares/validate.js"
+import { 
+    createClientSchema, 
+    updateClientSchema, 
+    createClientUserSchema, 
+    updateClientUserSchema, 
+    createApiKeySchema, 
+    updateClientSettingsSchema 
+} from "../validation/clientValidation.js"
 
 // Create a new router instance
 const router = express.Router();
@@ -11,25 +20,24 @@ const { clientController } = clientDependencies.controller
 // Apply authentication middleware to all routes in this router
 router.use(authenticate);
 
-// List all clients (super_admin only)
+// --- Organizations / Clients ---
 router.get("/admin/clients", (req, res, next) => clientController.getClients(req, res, next))
-
-// Onboard a new client
-router.post("/admin/clients/onboard", (req, res, next) => clientController.createClient(req, res, next))
-
-// Get a single client by ID
 router.get("/admin/clients/:clientId", (req, res, next) => clientController.getClientById(req, res, next))
+router.post("/admin/clients/onboard", validate(createClientSchema), (req, res, next) => clientController.createClient(req, res, next))
+router.put("/admin/clients/:clientId", validate(updateClientSchema), (req, res, next) => clientController.updateClient(req, res, next))
+router.delete("/admin/clients/:clientId", (req, res, next) => clientController.deleteClient(req, res, next))
+router.put("/admin/clients/:clientId/settings", validate(updateClientSettingsSchema), (req, res, next) => clientController.updateClientSettings(req, res, next))
 
-// List users for a client
+// --- Client Users ---
 router.get("/admin/clients/:clientId/users", (req, res, next) => clientController.getClientUsers(req, res, next))
+router.post("/admin/clients/:clientId/users", validate(createClientUserSchema), (req, res, next) => clientController.createClientUser(req, res, next))
+router.put("/admin/clients/:clientId/users/:userId", validate(updateClientUserSchema), (req, res, next) => clientController.updateClientUser(req, res, next))
+router.delete("/admin/clients/:clientId/users/:userId", (req, res, next) => clientController.deactivateClientUser(req, res, next))
 
-// Create a user for a client
-router.post("/admin/clients/:clientId/users", (req, res, next) => clientController.createClientUser(req, res, next))
-
-// Create API key for a client
-router.post("/admin/clients/:clientId/api/keys", (req, res, next) => clientController.createApiKey(req, res, next))
-
-// Get all API keys for a client
+// --- API Keys ---
 router.get("/admin/clients/:clientId/api/keys", (req, res, next) => clientController.getClientApiKeys(req, res, next))
+router.post("/admin/clients/:clientId/api/keys", validate(createApiKeySchema), (req, res, next) => clientController.createApiKey(req, res, next))
+router.delete("/admin/clients/:clientId/api/keys/:keyId", (req, res, next) => clientController.revokeApiKey(req, res, next))
+router.post("/admin/clients/:clientId/api/keys/:keyId/rotate", (req, res, next) => clientController.rotateApiKey(req, res, next))
 
 export default router;

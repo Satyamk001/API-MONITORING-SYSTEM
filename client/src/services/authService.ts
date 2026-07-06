@@ -63,4 +63,19 @@ export const authService = {
       throw error;
     }
   },
+
+  async changePassword(currentPassword?: string, newPassword?: string): Promise<ApiResponse<null>> {
+    try {
+      return await apiClient<null>('/api/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 0) {
+        console.warn('Backend unreachable. Demo mode password change not supported.');
+        throw new Error('Password change not supported in demo mode');
+      }
+      throw error;
+    }
+  },
 };
