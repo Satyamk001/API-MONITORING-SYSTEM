@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useAuth } from '@/app/auth/AuthContext';
 import { demoUsers } from '@/constants/demoData';
 import CursorDot from '@/components/animations/CursorDot';
@@ -29,6 +29,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   // Redirect already-authenticated users to the dashboard
   useEffect(() => {
@@ -71,9 +72,9 @@ export default function LoginPage() {
       <CursorDot />
       
       {/* Left Panel: Branding & Visuals */}
-      <motion.div 
-        initial={{ x: '-100%' }}
-        animate={{ x: 0 }}
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 0 } : { x: '-100%' }}
+        animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         className="relative hidden lg:flex w-[55%] flex-col justify-center bg-dark-panel p-16 xl:p-24 overflow-hidden border-r border-border"
       >
@@ -99,14 +100,14 @@ export default function LoginPage() {
             key={block.id}
             className={`absolute bottom-[-10%] z-0 font-mono font-bold text-dark-panel-text ${block.size}`}
             style={{ left: block.left }}
-            initial={{ y: 0, opacity: 0 }}
+            initial={{ y: prefersReducedMotion ? '-50vh' : 0, opacity: 0 }}
             animate={{
-              y: ['0vh', '-120vh'],
-              opacity: [0, 0.4, 0.4, 0],
+              y: prefersReducedMotion ? '-50vh' : ['0vh', '-120vh'],
+              opacity: prefersReducedMotion ? 0.2 : [0, 0.4, 0.4, 0],
             }}
             transition={{
-              duration: block.duration,
-              repeat: Infinity,
+              duration: prefersReducedMotion ? 1 : block.duration,
+              repeat: prefersReducedMotion ? 0 : Infinity,
               delay: block.delay,
               ease: 'linear',
             }}
@@ -117,7 +118,7 @@ export default function LoginPage() {
 
         <div className="relative z-10 w-full max-w-2xl">
           <RevealWrapper delay={0.2}>
-            <SectionLabel number="00" text="SYSTEM AUTHENTICATION" />
+            <SectionLabel text="SYSTEM AUTHENTICATION" />
           </RevealWrapper>
           
           <div className="font-display text-6xl font-extrabold uppercase leading-[0.8] xl:text-8xl mt-6">
@@ -143,8 +144,8 @@ export default function LoginPage() {
       </motion.div>
 
       {/* Right Panel: Login Form */}
-      <motion.div 
-        initial={{ opacity: 0, x: 20 }}
+      <motion.div
+        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6, delay: 0.4, ease: 'easeOut' }}
         className="relative flex w-full lg:w-[45%] flex-col justify-center px-8 py-16 sm:px-16 xl:px-24 z-10"
@@ -152,14 +153,14 @@ export default function LoginPage() {
         <div className="w-full max-w-md mx-auto">
           <div className="mb-12">
             <RevealWrapper delay={0.6}>
-              <SectionLabel number="01" text="IDENTITY VERIFICATION" />
+              <SectionLabel text="IDENTITY VERIFICATION" />
             </RevealWrapper>
           </div>
 
           <RevealWrapper delay={0.7}>
             <form onSubmit={handleSubmit} className="space-y-8">
               {error && (
-                <div className="border border-accent bg-accent/10 p-4 text-center font-mono text-[10px] uppercase tracking-widest text-accent">
+                <div className="border border-accent-deep bg-accent-deep/5 p-4 text-center font-mono text-[10px] uppercase tracking-widest text-accent-deep">
                   {error}
                 </div>
               )}
@@ -180,7 +181,7 @@ export default function LoginPage() {
                     required
                   />
                 </div>
-                <p className="mt-3 font-mono text-[9px] uppercase tracking-widest text-text-muted border-l-2 border-border pl-2 ml-1">
+                <p className="mt-3 font-mono text-[9px] uppercase tracking-widest text-text-muted ml-1">
                   Demo nodes: admin_demo, client_admin_demo, viewer_demo
                 </p>
               </div>

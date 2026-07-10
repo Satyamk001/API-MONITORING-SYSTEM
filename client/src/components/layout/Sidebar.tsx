@@ -36,7 +36,7 @@ export function Sidebar() {
       <div className="px-6 pb-2 pt-6 flex items-center gap-2">
         <span className="h-px w-2 bg-accent" />
         <span className="font-mono text-[9px] uppercase tracking-widest text-text-primary font-bold">
-          00 // NAVIGATION
+          NAVIGATION
         </span>
       </div>
 
@@ -44,7 +44,9 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto px-2 py-2">
         {visibleItems.map(item => {
           const isActive = !item.external && location.pathname.startsWith(item.path);
-          const className = `group flex items-center px-4 py-3 mb-1 font-mono text-[10px] uppercase tracking-widest transition-colors ${isActive ? 'bg-surface-alt border-l-2 border-accent text-text-primary' : 'border-l-2 border-transparent text-text-muted hover:bg-surface-alt hover:text-text-primary'}`;
+          const className = `group flex items-center px-4 py-3 mb-1 font-mono text-[10px] uppercase tracking-widest transition-colors ${isActive ? 'bg-surface-alt text-text-primary' : 'text-text-muted hover:bg-surface-alt hover:text-text-primary'}`;
+
+          const activeIndicator = isActive ? <span className="mr-2 h-1.5 w-1.5 shrink-0 bg-accent" /> : null;
 
           if (item.external) {
             return (
@@ -55,6 +57,7 @@ export function Sidebar() {
                 rel="noopener noreferrer"
                 className={className}
               >
+                {activeIndicator}
                 <svg
                   className={`mr-3 h-4 w-4 ${isActive ? 'text-accent' : 'text-text-muted group-hover:text-text-primary'}`}
                   viewBox="0 0 24 24"
@@ -80,6 +83,7 @@ export function Sidebar() {
               to={item.path}
               className={className}
             >
+              {activeIndicator}
               <svg
                 className={`mr-3 h-4 w-4 ${isActive ? 'text-accent' : 'text-text-muted group-hover:text-text-primary'}`}
                 viewBox="0 0 24 24"
@@ -99,9 +103,9 @@ export function Sidebar() {
 
       {/* User Footer */}
       <div className="shrink-0 border-t border-border p-4 bg-background">
-        <div className="mb-4 flex items-center border border-dark-panel-border bg-dark-panel p-3 shadow-lg">
+        <div className="mb-4 flex items-center border border-dark-panel-border bg-dark-panel p-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-accent font-mono text-[10px] uppercase text-white font-bold relative">
-            <div className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#10b981] border border-dark-panel" />
+            <div className="absolute -top-1 -right-1 h-2 w-2 bg-status-online border border-dark-panel" />
             {user.username.substring(0, 2)}
           </div>
           <div className="ml-3 min-w-0 flex-1">

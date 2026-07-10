@@ -44,7 +44,7 @@ function OrgSelector({ selectedClientId, onSelect }: { selectedClientId: string 
       <select
         value={selectedClientId || ''}
         onChange={e => onSelect(e.target.value || undefined)}
-        className="flex-1 max-w-xs border border-dark-panel-border bg-dark-panel px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-dark-panel-text outline-none focus:border-accent appearance-none transition-colors"
+        className="flex-1 max-w-xs border border-dark-panel-border bg-dark-panel px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-dark-panel-text outline-none focus:border-text-primary appearance-none transition-colors"
       >
         <option value="">ALL ORGANIZATIONS</option>
         {orgs?.map(org => (
@@ -54,7 +54,7 @@ function OrgSelector({ selectedClientId, onSelect }: { selectedClientId: string 
       {selectedClientId && (
         <button
           onClick={() => onSelect(undefined)}
-          className="font-mono text-[9px] uppercase tracking-widest text-accent hover:text-text-primary transition-colors"
+          className="font-mono text-[9px] uppercase tracking-widest text-accent hover:text-text-primary focus:outline-none focus:underline transition-colors"
         >
           Clear
         </button>
@@ -100,11 +100,47 @@ export default function DashboardPage() {
   const { window } = useTimeWindow();
 
   if (isLoading) {
-    return <div className="flex h-64 items-center justify-center font-mono text-sm text-text-muted">Loading telemetry data...</div>;
+    return (
+      <div className="space-y-12 pb-12 animate-pulse">
+        <div className="space-y-4">
+          <div className="h-3 w-24 bg-border" />
+          <div className="h-10 w-64 bg-border" />
+          <div className="h-3 w-80 bg-border" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="border border-border bg-surface p-6 min-h-[160px]">
+              <div className="h-2 w-20 bg-border mb-4" />
+              <div className="h-8 w-24 bg-border mb-2" />
+              <div className="h-2 w-32 bg-border" />
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-border pt-12">
+          <div className="border border-border bg-surface h-[360px]" />
+          <div className="border border-border bg-surface h-[360px]" />
+        </div>
+        <div className="border-t border-border pt-12">
+          <div className="border border-border bg-surface h-[300px]" />
+        </div>
+      </div>
+    );
   }
 
   if (error || !data) {
-    return <div className="flex h-64 items-center justify-center font-mono text-sm text-accent">Error loading telemetry data</div>;
+    return (
+      <div className="flex h-64 flex-col items-center justify-center gap-4">
+        <span className="font-mono text-[10px] uppercase tracking-widest text-accent">
+          Failed to load telemetry data
+        </span>
+        <button
+          onClick={() => globalThis.location.reload()}
+          className="border border-border bg-surface px-4 py-2 font-mono text-[10px] uppercase tracking-widest text-text-primary hover:border-border-strong focus:outline-none focus:border-text-primary transition-colors"
+        >
+          Retry
+        </button>
+      </div>
+    );
   }
 
   const stats = data.stats || { totalHits: 0, errorHits: 0, avgLatency: 0 };
@@ -122,8 +158,8 @@ export default function DashboardPage() {
       {/* Header */}
       <RevealWrapper>
         <div>
-          <SectionLabel number="01" text="TELEMETRY" />
-          <div className="font-display text-5xl font-extrabold uppercase leading-[0.8] xl:text-6xl mb-4">
+          <SectionLabel text="TELEMETRY" />
+          <div className="font-display text-4xl font-bold uppercase leading-[0.9] mb-4">
             <div className="text-text-primary">Performance</div>
             <div className="text-text-secondary">Metrics<span className="text-accent">.</span></div>
           </div>
@@ -152,7 +188,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3">
           <div className="md:border-r border-border">
             <StatCard
-              title="01 // Total Traffic"
+              title="Total Traffic"
               value={stats.totalHits.toLocaleString()}
               unit="HITS"
               subtitle="SYSTEM-WIDE INBOUND"
@@ -162,7 +198,7 @@ export default function DashboardPage() {
           </div>
           <div className="md:border-r border-border border-t md:border-t-0">
             <StatCard
-              title="02 // Response Time"
+              title="Response Time"
               value={Number(stats.avgLatency || 0).toFixed(0)}
               unit="MS AVG"
               subtitle="MEAN PROCESSING LATENCY"
@@ -172,13 +208,13 @@ export default function DashboardPage() {
           </div>
           <div className="border-t md:border-t-0 border-border">
             <StatCard
-              title="03 // System Errors"
+              title="System Errors"
               value={stats.errorHits.toLocaleString()}
               unit="FAILURES"
               subtitle="ACTIVE EXCEPTION VELOCITY"
               variant="error"
             >
-              <Sparkline values={errorHistory} color="stroke-[#c73d25]" />
+              <Sparkline values={errorHistory} color="stroke-accent-deep" />
             </StatCard>
           </div>
         </div>
@@ -188,7 +224,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-border pt-12">
         <RevealWrapper delay={0.2}>
           <div>
-            <SectionLabel number="02" text="SUCCESS THROUGHPUT" />
+            <SectionLabel text="SUCCESS THROUGHPUT" />
             <BarChart
               data={recentActivity}
               variant="success"
@@ -200,7 +236,7 @@ export default function DashboardPage() {
 
         <RevealWrapper delay={0.3}>
           <div>
-            <SectionLabel number="03" text="ERROR VELOCITY" />
+            <SectionLabel text="ERROR VELOCITY" />
             <BarChart
               data={recentActivity}
               variant="error"

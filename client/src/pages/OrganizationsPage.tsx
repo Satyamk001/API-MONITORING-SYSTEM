@@ -96,12 +96,12 @@ export default function OrganizationsPage() {
   };
 
   return (
-    <RoleGate allowedRoles={['super_admin']} fallback={<div className="font-mono text-xs uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-4">Access Denied: Root Privilege Required</div>}>
+    <RoleGate allowedRoles={['super_admin']} fallback={<div className="font-mono text-xs uppercase tracking-widest text-accent-deep">Access Denied: Root Privilege Required</div>}>
       <div className="space-y-12 pb-12">
         <RevealWrapper>
           <div>
-            <SectionLabel number="06" text="CLIENT REGISTRY" />
-            <div className="font-display text-5xl font-extrabold uppercase leading-[0.8] xl:text-6xl mb-4">
+            <SectionLabel text="CLIENT REGISTRY" />
+            <div className="font-display text-4xl font-bold uppercase leading-[0.9] mb-4">
               <div className="text-text-primary">Active</div>
               <div className="text-text-secondary">Organizations<span className="text-accent">.</span></div>
             </div>
@@ -134,11 +134,46 @@ export default function OrganizationsPage() {
             {/* Table */}
             <div className="overflow-x-auto min-h-[400px]">
               {isLoading ? (
-                <div className="flex h-64 items-center justify-center font-mono text-sm text-text-muted">Loading organizations...</div>
+                <div className="w-full animate-pulse p-6 space-y-4">
+                  <div className="flex justify-between items-center border-b border-border pb-4">
+                    <div className="h-2 w-24 bg-border" />
+                    <div className="h-2 w-24 bg-border" />
+                    <div className="h-2 w-24 bg-border" />
+                  </div>
+                  {[0, 1, 2, 3, 4].map(i => (
+                    <div key={i} className="flex justify-between items-center py-4 border-b border-border last:border-0">
+                      <div className="space-y-2">
+                        <div className="h-3 w-32 bg-border" />
+                        <div className="h-2 w-20 bg-border" />
+                      </div>
+                      <div className="h-4 w-16 bg-border" />
+                      <div className="h-3 w-16 bg-border" />
+                      <div className="h-3 w-12 bg-border" />
+                      <div className="h-3 w-20 bg-border" />
+                    </div>
+                  ))}
+                </div>
               ) : error || !orgs ? (
-                <div className="flex h-64 items-center justify-center font-mono text-sm text-accent">Error loading organizations</div>
+                <div className="flex h-64 flex-col items-center justify-center gap-4">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-accent-deep">
+                    Failed to load organizations
+                  </span>
+                  <button
+                    onClick={() => globalThis.location.reload()}
+                    className="border border-border bg-surface px-4 py-2 font-mono text-[10px] uppercase tracking-widest text-text-primary hover:border-border-strong focus:outline-none focus:border-text-primary transition-colors"
+                  >
+                    Retry
+                  </button>
+                </div>
               ) : orgs.length === 0 ? (
-                <div className="flex h-64 items-center justify-center font-mono text-sm text-text-muted">No organizations onboarded yet. Click "+ New Org" to get started.</div>
+                <div className="flex h-64 flex-col items-center justify-center gap-4">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-text-muted">
+                    No organizations onboarded yet
+                  </span>
+                  <Button variant="outline" onClick={() => setDrawerOpen(true)}>
+                    + Onboard First Org
+                  </Button>
+                </div>
               ) : (
               <table className="w-full text-left">
                 <thead>
@@ -169,8 +204,8 @@ export default function OrganizationsPage() {
                       <td className="px-6 py-4 text-center">
                         <div className="flex items-center justify-center gap-2">
                           <span className="relative flex h-1.5 w-1.5">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75"></span>
-                            <span className="relative inline-flex h-1.5 w-1.5 bg-accent"></span>
+                            <span className="absolute inline-flex h-full w-full animate-ping bg-status-online opacity-75"></span>
+                            <span className="relative inline-flex h-1.5 w-1.5 bg-status-online"></span>
                           </span>
                           <span className="font-mono text-[9px] uppercase tracking-widest text-text-primary font-bold">Stable</span>
                         </div>
@@ -178,13 +213,13 @@ export default function OrganizationsPage() {
                       <td className="px-6 py-4 text-right">
                         <button
                           onClick={() => navigate(`/app/organizations/${org._id}`)}
-                          className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-accent transition-colors ml-4"
+                          className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-accent focus:outline-none focus:underline transition-colors ml-4"
                         >
                           Manage →
                         </button>
                         <button
                           onClick={() => setOrgToDelete({ id: org._id, name: org.name })}
-                          className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-[#c73d25] transition-colors ml-4"
+                          className="font-mono text-[9px] uppercase tracking-widest text-text-muted hover:text-accent-deep focus:outline-none focus:underline transition-colors ml-4"
                         >
                           Delete
                         </button>
@@ -206,7 +241,7 @@ export default function OrganizationsPage() {
       >
         <div className="p-8">
           <div className="mb-8">
-            <h2 className="font-display text-3xl font-extrabold uppercase leading-[0.9] text-text-primary">
+            <h2 className="font-display text-3xl font-bold uppercase leading-[0.9] text-text-primary">
               Client <span className="text-text-secondary">Provisioning</span><span className="text-accent">.</span>
             </h2>
             <p className="mt-2 font-mono text-[9px] uppercase tracking-widest text-text-muted leading-relaxed">
@@ -223,10 +258,10 @@ export default function OrganizationsPage() {
                   value={formData.name}
                   onChange={e => { setFormData(p => ({ ...p, name: e.target.value })); if (errors.name) setErrors(e => ({ ...e, name: '' })); }}
                   placeholder="Acme Corp"
-                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors ${errors.name ? 'border-[#c73d25] focus:border-[#c73d25]' : 'border-border focus:border-text-primary'}`}
+                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors ${errors.name ? 'border-accent-deep focus:border-accent-deep' : 'border-border focus:border-text-primary'}`}
                 />
                 {errors.name && (
-                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">
+                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-accent-deep">
                     {errors.name}
                   </p>
                 )}
@@ -239,10 +274,10 @@ export default function OrganizationsPage() {
                   value={formData.email}
                   onChange={e => { setFormData(p => ({ ...p, email: e.target.value })); if (errors.email) setErrors(e => ({ ...e, email: '' })); }}
                   placeholder="admin@acme.com"
-                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors ${errors.email ? 'border-[#c73d25] focus:border-[#c73d25]' : 'border-border focus:border-text-primary'}`}
+                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors ${errors.email ? 'border-accent-deep focus:border-accent-deep' : 'border-border focus:border-text-primary'}`}
                 />
                 {errors.email && (
-                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">
+                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-accent-deep">
                     {errors.email}
                   </p>
                 )}
@@ -255,10 +290,10 @@ export default function OrganizationsPage() {
                   value={formData.website}
                   onChange={e => { setFormData(p => ({ ...p, website: e.target.value })); if (errors.website) setErrors(e => ({ ...e, website: '' })); }}
                   placeholder="https://acme.com"
-                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors ${errors.website ? 'border-[#c73d25] focus:border-[#c73d25]' : 'border-border focus:border-text-primary'}`}
+                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors ${errors.website ? 'border-accent-deep focus:border-accent-deep' : 'border-border focus:border-text-primary'}`}
                 />
                 {errors.website && (
-                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">
+                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-accent-deep">
                     {errors.website}
                   </p>
                 )}
@@ -271,10 +306,10 @@ export default function OrganizationsPage() {
                   onChange={e => { setFormData(p => ({ ...p, description: e.target.value })); if (errors.description) setErrors(e => ({ ...e, description: '' })); }}
                   placeholder="Enterprise monitoring client"
                   rows={3}
-                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors resize-none ${errors.description ? 'border-[#c73d25] focus:border-[#c73d25]' : 'border-border focus:border-text-primary'}`}
+                  className={`w-full border bg-background px-4 py-3 font-mono text-sm outline-none transition-colors resize-none ${errors.description ? 'border-accent-deep focus:border-accent-deep' : 'border-border focus:border-text-primary'}`}
                 />
                 {errors.description && (
-                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3">
+                  <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-accent-deep">
                     {errors.description}
                   </p>
                 )}
@@ -282,7 +317,7 @@ export default function OrganizationsPage() {
             </div>
 
             {formError && (
-              <div className="font-mono text-[10px] uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-3 bg-[#c73d25]/5 py-2">
+              <div className="font-mono text-[10px] uppercase tracking-widest text-accent-deep bg-accent-deep/5 py-2 px-3">
                 {formError}
               </div>
             )}

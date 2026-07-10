@@ -15,12 +15,12 @@ export default function SettingsPage() {
   };
 
   return (
-    <RoleGate allowedRoles={['super_admin']} fallback={<div className="font-mono text-xs uppercase tracking-widest text-[#c73d25] border-l-2 border-[#c73d25] pl-4">Access Denied: Root Privilege Required</div>}>
+    <RoleGate allowedRoles={['super_admin']} fallback={<div className="font-mono text-xs uppercase tracking-widest text-accent-deep">Access Denied: Root Privilege Required</div>}>
       <div className="space-y-12 pb-12">
         <RevealWrapper>
           <div>
-            <SectionLabel number="07" text="SYSTEM CONFIG" />
-            <div className="font-display text-5xl font-extrabold uppercase leading-[0.8] xl:text-6xl mb-4">
+            <SectionLabel text="SYSTEM CONFIG" />
+            <div className="font-display text-4xl font-bold uppercase leading-[0.9] mb-4">
               <div className="text-text-primary">Platform</div>
               <div className="text-text-secondary">Settings<span className="text-accent">.</span></div>
             </div>
@@ -46,16 +46,19 @@ export default function SettingsPage() {
                   { id: 'RETENTION', label: 'Data Retention' },
                   { id: 'WEBHOOKS', label: 'Webhook Registry' }
                 ].map(tab => (
-                  <button 
+                  <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 lg:w-full text-left px-5 py-4 font-mono text-[9px] uppercase tracking-widest transition-colors ${
-                      activeTab === tab.id 
-                        ? 'bg-accent text-white font-bold border-l-2 border-accent lg:border-l-0 lg:border-r-2' 
-                        : 'text-dark-panel-text border-l-2 border-transparent lg:border-l-0 lg:border-r-2 hover:bg-surface-alt hover:text-text-primary'
+                    className={`flex-1 lg:w-full text-left px-5 py-4 font-mono text-[9px] uppercase tracking-widest transition-colors focus:outline-none focus:underline ${
+                      activeTab === tab.id
+                        ? 'bg-dark-panel-border text-white font-bold'
+                        : 'text-dark-panel-text hover:text-white hover:bg-dark-panel-border/50'
                     }`}
                   >
-                    {tab.label}
+                    <div className="flex items-center gap-3">
+                      <span className={`h-1.5 w-1.5 shrink-0 ${activeTab === tab.id ? 'bg-accent' : 'bg-transparent'}`} />
+                      {tab.label}
+                    </div>
                   </button>
                 ))}
               </div>
@@ -98,7 +101,7 @@ export default function SettingsPage() {
                   </div>
                 ) : activeTab === 'SECURITY' ? (
                   <div className="space-y-6">
-                    <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted border-l-2 border-border pl-4">
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
                       Global security policies are strictly enforced at the gateway level.
                     </p>
                     <div className="border border-border bg-background p-4">
@@ -114,7 +117,7 @@ export default function SettingsPage() {
                   </div>
                 ) : activeTab === 'RETENTION' ? (
                   <div className="space-y-6">
-                    <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted border-l-2 border-border pl-4">
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
                       Default data retention limits for all incoming telemetry.
                     </p>
                     <div className="border border-border bg-background p-4">

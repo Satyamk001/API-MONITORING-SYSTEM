@@ -33,7 +33,7 @@ export function BarChart({ data, variant, title, subtitle }: BarChartProps) {
           {subtitle} // {title}
         </div>
         <div className="flex items-center gap-2">
-          <span className={`h-1.5 w-1.5 ${variant === 'success' ? 'bg-accent' : 'bg-[#c73d25]'}`} />
+          <span className={`h-1.5 w-1.5 ${variant === 'success' ? 'bg-accent' : 'bg-accent-deep'}`} />
           <span className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
             {variant === 'success' ? 'ACTIVE HITS ◆' : 'EXCEPTIONS ✕'}
           </span>
@@ -66,7 +66,7 @@ export function BarChart({ data, variant, title, subtitle }: BarChartProps) {
                 onMouseLeave={() => setHoverIdx(null)}
               >
                 <div 
-                  className={`w-full transition-colors duration-150 ${variant === 'success' ? 'bg-[#ff6b4a]' : 'bg-[#e55353]'} ${isHovered ? 'opacity-100' : 'opacity-90'}`}
+                  className={`w-full transition-colors duration-150 ${variant === 'success' ? 'bg-chart-success' : 'bg-chart-error'} ${isHovered ? 'opacity-100' : 'opacity-90'}`}
                   style={{ height: `${Math.max(height, 2)}%` }}
                 />
                 
@@ -77,7 +77,7 @@ export function BarChart({ data, variant, title, subtitle }: BarChartProps) {
                       {new Date(point.timeBucket).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className={`h-1.5 w-1.5 ${variant === 'success' ? 'bg-accent' : 'bg-[#c73d25]'}`} />
+                      <span className={`h-1.5 w-1.5 ${variant === 'success' ? 'bg-accent' : 'bg-accent-deep'}`} />
                       <span className="font-mono text-[10px] uppercase text-dark-panel-text font-bold">
                         {variant === 'success' ? 'HITS' : 'ERRORS'}
                       </span>

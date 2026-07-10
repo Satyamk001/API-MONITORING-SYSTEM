@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-10T00:00:00Z",
+  "title": "Design System: APIScope",
+  "extensions": {
+    "colorMeta": {
+      "signal-red": {
+        "role": "primary",
+        "displayName": "Signal Red",
+        "canonical": "oklch(60% 0.21 27)",
+        "tonalRamp": ["#3d1008", "#5e1a10", "#832618", "#a83320", "#e84a2d", "#ff6b4a", "#ff9478", "#ffbda8"]
+      },
+      "signal-red-deep": {
+        "role": "primary",
+        "displayName": "Signal Red Deep",
+        "canonical": "oklch(52% 0.19 25)",
+        "tonalRamp": ["#351009", "#52190f", "#722315", "#9a301d", "#c73d25", "#e05a40", "#f07d65", "#ffa490"]
+      },
+      "warm-ground": {
+        "role": "neutral",
+        "displayName": "Warm Ground",
+        "canonical": "oklch(94.5% 0.012 80)",
+        "tonalRamp": ["#2a2824", "#4d4940", "#706c60", "#938f82", "#b5b0a4", "#d2cec4", "#e8e5de", "#f0ede8"]
+      },
+      "clean-white": {
+        "role": "neutral",
+        "displayName": "Clean White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": ["#333333", "#555555", "#777777", "#999999", "#bbbbbb", "#dddddd", "#eeeeee", "#ffffff"]
+      },
+      "soft-ground": {
+        "role": "neutral",
+        "displayName": "Soft Ground",
+        "canonical": "oklch(96.5% 0.01 75)",
+        "tonalRamp": ["#2c2a26", "#504c44", "#746e62", "#989280", "#bab4a6", "#d8d3c8", "#efe9e0", "#f7f4f0"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(18% 0 0)",
+        "tonalRamp": ["#1a1a1a", "#333333", "#4d4d4d", "#666666", "#808080", "#999999", "#b3b3b3", "#cccccc"]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "oklch(48% 0.015 100)",
+        "tonalRamp": ["#1c1c18", "#38362e", "#545044", "#6b6b60", "#8a8678", "#a5a194", "#c0bcb0", "#dbd8ce"]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "oklch(67% 0.008 70)",
+        "tonalRamp": ["#28272a", "#4c4a4e", "#706e72", "#9a9896", "#b4b2b0", "#cecccb", "#e4e3e2", "#f5f4f4"]
+      },
+      "blackout": {
+        "role": "neutral",
+        "displayName": "Blackout",
+        "canonical": "oklch(14% 0 0)",
+        "tonalRamp": ["#141414", "#2a2a2a", "#404040", "#575757", "#6e6e6e", "#858585", "#9c9c9c", "#b3b3b3"]
+      },
+      "blackout-text": {
+        "role": "neutral",
+        "displayName": "Blackout Text",
+        "canonical": "oklch(90% 0.008 90)",
+        "tonalRamp": ["#3a3832", "#5c5a50", "#7e7c6e", "#a09e8c", "#c0beae", "#d4d2c8", "#e0e0d8", "#edecea"]
+      },
+      "status-online": {
+        "role": "semantic",
+        "displayName": "Status Online",
+        "canonical": "oklch(70% 0.17 165)",
+        "tonalRamp": ["#052e1e", "#0a4d34", "#106e4c", "#168f64", "#10b981", "#40d99e", "#70eabb", "#a0f5d6"]
+      },
+      "status-warning": {
+        "role": "semantic",
+        "displayName": "Status Warning",
+        "canonical": "oklch(75% 0.16 85)",
+        "tonalRamp": ["#3d2800", "#664200", "#8c5c00", "#b37800", "#f59e0b", "#ffb840", "#ffd070", "#ffe4a0"]
+      },
+      "status-info": {
+        "role": "semantic",
+        "displayName": "Status Info",
+        "canonical": "oklch(55% 0.22 260)",
+        "tonalRamp": ["#001a3d", "#003066", "#004a8c", "#0062b3", "#007AFF", "#3399ff", "#66b3ff", "#99ccff"]
+      },
+      "chart-success": {
+        "role": "semantic",
+        "displayName": "Chart Success",
+        "canonical": "oklch(66% 0.19 30)",
+        "tonalRamp": ["#3d1510", "#661e18", "#8c2c22", "#b33a2c", "#ff6b4a", "#ff8870", "#ffa596", "#ffc2bc"]
+      },
+      "chart-error": {
+        "role": "semantic",
+        "displayName": "Chart Error",
+        "canonical": "oklch(58% 0.2 20)",
+        "tonalRamp": ["#3d1010", "#661818", "#8c2424", "#b33030", "#e55353", "#f07070", "#f59090", "#fab0b0"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headings and page-level titles. Always uppercase. Reserved for impact moments."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Dashboard section headings and stat card values. Uppercase, Barlow Condensed."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose text, descriptions, helper copy. Inter at 14px. Max line length 65ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "System voice. Status labels, metadata, nav items, chart annotations. JetBrains Mono, 8-12px, uppercase."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-hover",
+        "value": "0 4px 24px rgba(0,0,0,0.08)",
+        "purpose": "Diffuse ambient shadow on interactive cards during hover. State feedback, not decoration."
+      },
+      {
+        "name": "panel-inset",
+        "value": "inset 0 0 0 1px rgba(0,0,0,0.06)",
+        "purpose": "Hairline inset border on panel surfaces for subtle containment."
+      },
+      {
+        "name": "overlay",
+        "value": "0 25px 50px -12px rgba(0,0,0,0.25)",
+        "purpose": "Heavy shadow on drawers and modal overlays. Structural separation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-reveal",
+        "value": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+        "purpose": "Default easing for scroll-reveal animations (RevealWrapper). 500ms duration."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Easing for drawer slide-in. 350ms duration."
+      },
+      {
+        "name": "ease-panel",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Easing for large panel transitions (login panel entrance). 800ms duration."
+      },
+      {
+        "name": "duration-state",
+        "value": "150ms",
+        "purpose": "Default duration for color/border state transitions (hover, focus)."
+      },
+      {
+        "name": "tap-scale",
+        "value": "0.97",
+        "purpose": "Button press feedback via Framer Motion whileTap."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary CTA. Signal Red background, white mono text, square corners.",
+      "html": "<button class=\"ds-btn-primary\">Request Access</button>",
+      "css": ".ds-btn-primary { background: #e84a2d; color: #fff; padding: 12px 24px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; border: none; border-radius: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 150ms; } .ds-btn-primary:hover { background: #c73d25; } .ds-btn-primary:focus-visible { outline: 2px solid #e84a2d; outline-offset: 2px; } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action. Ink border, fills on hover.",
+      "html": "<button class=\"ds-btn-outline\">Live Demo</button>",
+      "css": ".ds-btn-outline { background: transparent; color: #1a1a1a; padding: 12px 24px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid #1a1a1a; border-radius: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 150ms, color 150ms; } .ds-btn-outline:hover { background: #1a1a1a; color: #f0ede8; } .ds-btn-outline:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; } .ds-btn-outline:active { transform: scale(0.97); } .ds-btn-outline:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Tertiary action. No border or background.",
+      "html": "<button class=\"ds-btn-ghost\">Login</button>",
+      "css": ".ds-btn-ghost { background: transparent; color: #9a9896; padding: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; border: none; border-radius: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: color 150ms; } .ds-btn-ghost:hover { color: #1a1a1a; } .ds-btn-ghost:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Form field with leading indicator dot and mono labels. Square corners, border-driven focus.",
+      "html": "<div class=\"ds-input-group\"><label class=\"ds-input-label\">Identity Handle</label><div class=\"ds-input-wrap\"><span class=\"ds-input-dot\"></span><input class=\"ds-input\" type=\"text\" placeholder=\"Enter username\" /></div></div>",
+      "css": ".ds-input-group { display: flex; flex-direction: column; } .ds-input-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: #9a9896; margin-bottom: 12px; } .ds-input-wrap { position: relative; } .ds-input-dot { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 6px; height: 6px; background: #e84a2d; } .ds-input { width: 100%; border: 1px solid #e2ddd8; background: #fff; padding: 16px 16px 16px 40px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #1a1a1a; border-radius: 0; outline: none; transition: border-color 150ms; } .ds-input:focus { border-color: #1a1a1a; } .ds-input::placeholder { color: #9a9896; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card-default",
+      "description": "Content container. White surface, Wire border, square corners. Optional hover shadow.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-header\">Card Title</div><div class=\"ds-card-body\">Card content goes here.</div></div>",
+      "css": ".ds-card { background: #fff; border: 1px solid #e2ddd8; border-radius: 0; padding: 24px; transition: border-color 150ms, box-shadow 150ms; } .ds-card:hover { border-color: #c8c4be; box-shadow: 0 4px 24px rgba(0,0,0,0.08); } .ds-card-header { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #1a1a1a; margin-bottom: 16px; } .ds-card-body { font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.625; color: #6b6b60; }"
+    },
+    {
+      "name": "Dark Panel Header",
+      "kind": "custom",
+      "refersTo": "dark-panel",
+      "description": "System-context bar. Blackout background with mono text and accent dot.",
+      "html": "<div class=\"ds-dark-panel\"><span class=\"ds-dark-dot\"></span><span class=\"ds-dark-label\">INGESTION // TELEMETRY 01</span></div>",
+      "css": ".ds-dark-panel { display: flex; align-items: center; gap: 8px; background: #141414; padding: 12px 20px; border: 1px solid #e2ddd8; } .ds-dark-dot { width: 6px; height: 6px; background: #e84a2d; flex-shrink: 0; } .ds-dark-label { font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: #e0e0d8; }"
+    },
+    {
+      "name": "Section Label",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Signature section marker with accent line and numbered prefix.",
+      "html": "<div class=\"ds-section-label\"><span class=\"ds-section-line\"></span><span class=\"ds-section-text\">01 // API MONITORING</span></div>",
+      "css": ".ds-section-label { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; } .ds-section-line { width: 24px; height: 2px; background: #e84a2d; flex-shrink: 0; } .ds-section-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: #e84a2d; }"
+    },
+    {
+      "name": "Nav Item",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "Sidebar navigation link with icon and left accent border on active state.",
+      "html": "<div class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-active\" href=\"#\"><svg class=\"ds-nav-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z\"/></svg>Dashboard</a><a class=\"ds-nav-item\" href=\"#\"><svg class=\"ds-nav-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M13 2L3 14h9l-1 8 10-12h-9l1-8z\"/></svg>Live Traffic</a></div>",
+      "css": ".ds-nav { display: flex; flex-direction: column; gap: 4px; padding: 8px; } .ds-nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: #9a9896; text-decoration: none; border-left: 2px solid transparent; transition: background 150ms, color 150ms, border-color 150ms; } .ds-nav-item:hover { background: #f7f4f0; color: #1a1a1a; } .ds-nav-active { background: #f7f4f0; color: #1a1a1a; border-left-color: #e84a2d; } .ds-nav-icon { width: 16px; height: 16px; flex-shrink: 0; } .ds-nav-active .ds-nav-icon { color: #e84a2d; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Control Surface",
+    "overview": "APIScope's visual identity draws from the precision of engineering control surfaces — flight decks, mixing consoles, infrastructure dashboards where every indicator, label, and reading exists because someone's job depends on it. The design is systematically flat, sharp-cornered, and monospaced at the edges. It projects calm authority: the interface of a team that watches production infrastructure with the same focused composure as a flight controller watching a launch.\n\nThe system explicitly rejects the playful startup aesthetic — no bouncy animations, no mascot illustrations, no candy-colored palettes. Credibility is structural. It comes from the precision of the type hierarchy, the restraint of the color usage, and the consistency of the component vocabulary. The accent color is a signal, not decoration; it fires when something needs attention and stays quiet the rest of the time.",
+    "keyCharacteristics": [
+      "Sharp geometry. Zero border-radius everywhere. Corners are cut, not curved.",
+      "Monospaced instrumentation. Labels, metadata, and status indicators use JetBrains Mono at small sizes, uppercase, widest tracking.",
+      "Dual-surface architecture. Light grounds for content, dark panels for system-level context.",
+      "Signal-driven accent. The red-orange accent marks primary actions and active states only. Its rarity is the point."
+    ],
+    "rules": [
+      {
+        "name": "The Signal Scarcity Rule",
+        "body": "Signal Red appears on no more than 10% of any given screen. It marks one primary CTA, the active nav item, and critical status indicators. If everything is red, nothing is.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Surface Rule",
+        "body": "Light surfaces (Warm Ground, Clean White) carry content. Dark surfaces (Blackout) carry system-level context. The two materials never blend: no gradients between them, no translucency, no dark-to-light fades.",
+        "section": "colors"
+      },
+      {
+        "name": "The Label Voice Rule",
+        "body": "Anything the system says to the engineer — timestamps, statuses, metadata, navigation labels — is set in JetBrains Mono, uppercase, widest tracking. Body text (Inter) is for human-authored content only.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Surfaces are flat at rest. No ambient shadows on static content. If a shadow appears, it's because the user did something — shadows are state, not decoration.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep Signal Red below 10% of any screen. Its signal value depends on its scarcity.",
+      "Do use JetBrains Mono for every system-voice element: timestamps, metadata, status labels, navigation.",
+      "Do maintain the two-surface split: light grounds for content, Blackout panels for system context.",
+      "Do use square corners everywhere. Zero border-radius is a system identity.",
+      "Do pair the numbered section label pattern with the accent line.",
+      "Do use border-driven separation over shadow-driven separation.",
+      "Do size mono labels between 8px and 12px with uppercase and widest tracking."
+    ],
+    "donts": [
+      "Don't use playful illustrations, mascot icons, bouncy animations, or candy-colored palettes.",
+      "Don't add border-radius to any component. The sharp geometry is load-bearing.",
+      "Don't use ambient shadows on static content. Shadows appear on hover, focus, or overlay only.",
+      "Don't blend the dark and light surfaces with gradients, translucency, or crossfades.",
+      "Don't use Signal Red for decoration, backgrounds, or non-interactive elements.",
+      "Don't set body text in JetBrains Mono at paragraph length. Mono is for labels and metadata.",
+      "Don't use border-left or border-right greater than 1px as a colored accent stripe.",
+      "Don't place display-weight Barlow Condensed headings in UI contexts where Inter would serve better."
+    ]
+  }
+}
