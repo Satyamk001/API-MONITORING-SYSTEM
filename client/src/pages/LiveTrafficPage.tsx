@@ -53,19 +53,19 @@ export default function LiveTrafficPage() {
 
   const getMethodColor = (method: string) => {
     switch (method.toUpperCase()) {
-      case 'GET': return 'text-blue-500 bg-blue-500/10 border-blue-500/20';
+      case 'GET': return 'text-status-info bg-status-info/10 border-status-info/20';
       case 'POST': return 'text-accent bg-accent/10 border-accent/20';
-      case 'PUT': return 'text-yellow-500 bg-yellow-500/10 border-yellow-500/20';
-      case 'DELETE': return 'text-red-500 bg-red-500/10 border-red-500/20';
-      case 'PATCH': return 'text-purple-500 bg-purple-500/10 border-purple-500/20';
+      case 'PUT': return 'text-status-warning bg-status-warning/10 border-status-warning/20';
+      case 'DELETE': return 'text-chart-error bg-chart-error/10 border-chart-error/20';
+      case 'PATCH': return 'text-text-primary bg-text-primary/10 border-text-primary/20';
       default: return 'text-text-muted bg-surface-alt border-border';
     }
   };
 
   const getStatusColor = (status: number) => {
-    if (status >= 200 && status < 300) return 'text-green-500';
-    if (status >= 400 && status < 500) return 'text-yellow-500';
-    if (status >= 500) return 'text-red-500';
+    if (status >= 200 && status < 300) return 'text-status-online';
+    if (status >= 400 && status < 500) return 'text-status-warning';
+    if (status >= 500) return 'text-chart-error';
     return 'text-text-muted';
   };
 
@@ -73,11 +73,13 @@ export default function LiveTrafficPage() {
     <div className="space-y-12 pb-12">
       {/* Header */}
       <RevealWrapper>
-        <div className="border-l-2 border-accent pl-6">
-          <div className="font-display text-4xl font-extrabold text-text-primary">
-            Live Request Explorer
+        <div>
+          <SectionLabel text="LIVE EXPLORER" />
+          <div className="font-display text-4xl font-bold uppercase leading-[0.9] mb-4">
+            <div className="text-text-primary">Live Request</div>
+            <div className="text-text-secondary">Explorer<span className="text-accent">.</span></div>
           </div>
-          <p className="mt-2 text-sm text-text-secondary">
+          <p className="font-mono text-[9px] uppercase tracking-widest text-text-muted">
             Real-time inspection of inbound packets across your distributed infrastructure.
           </p>
         </div>
@@ -103,7 +105,7 @@ export default function LiveTrafficPage() {
                 placeholder=">_ /api/v1/..."
                 value={localFilters.endpoint}
                 onChange={(e) => setLocalFilters({ ...localFilters, endpoint: e.target.value })}
-                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-accent transition-colors"
+                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-text-primary transition-colors"
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -113,7 +115,7 @@ export default function LiveTrafficPage() {
                 placeholder="e.g. auth-srv"
                 value={localFilters.serviceName}
                 onChange={(e) => setLocalFilters({ ...localFilters, serviceName: e.target.value })}
-                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-accent transition-colors"
+                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-text-primary transition-colors"
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -123,7 +125,7 @@ export default function LiveTrafficPage() {
                 placeholder="127.0.0.1"
                 value={localFilters.ip}
                 onChange={(e) => setLocalFilters({ ...localFilters, ip: e.target.value })}
-                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-accent transition-colors"
+                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-text-primary transition-colors"
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -131,7 +133,7 @@ export default function LiveTrafficPage() {
               <select
                 value={localFilters.method}
                 onChange={(e) => setLocalFilters({ ...localFilters, method: e.target.value })}
-                className="appearance-none border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-accent transition-colors"
+                className="appearance-none border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-text-primary transition-colors"
               >
                 <option value="">ANY METHOD</option>
                 <option value="GET">GET</option>
@@ -148,7 +150,7 @@ export default function LiveTrafficPage() {
                 placeholder="e.g. 500"
                 value={localFilters.statusCode}
                 onChange={(e) => setLocalFilters({ ...localFilters, statusCode: e.target.value })}
-                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-accent transition-colors"
+                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-text-primary transition-colors"
               />
             </div>
           </div>
@@ -160,7 +162,7 @@ export default function LiveTrafficPage() {
                 type="datetime-local"
                 value={localFilters.startTime}
                 onChange={(e) => setLocalFilters({ ...localFilters, startTime: e.target.value })}
-                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-accent transition-colors"
+                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-text-primary transition-colors"
               />
             </div>
              <div className="flex flex-col gap-2 md:col-span-2">
@@ -169,7 +171,7 @@ export default function LiveTrafficPage() {
                 type="datetime-local"
                 value={localFilters.endTime}
                 onChange={(e) => setLocalFilters({ ...localFilters, endTime: e.target.value })}
-                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-accent transition-colors"
+                className="border border-border bg-transparent px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-text-primary transition-colors"
               />
             </div>
           </div>
@@ -177,13 +179,13 @@ export default function LiveTrafficPage() {
           <div className="mt-8 flex items-center justify-between border-t border-border pt-6">
             <button
               onClick={handleClearFilters}
-              className="font-mono text-[10px] font-bold uppercase tracking-widest text-text-muted transition-colors hover:text-text-primary"
+              className="font-mono text-[10px] font-bold uppercase tracking-widest text-text-muted transition-colors hover:text-text-primary focus:outline-none focus:underline"
             >
               CLEAR FILTERS
             </button>
             <button
               onClick={handleApplyFilters}
-              className="flex items-center gap-2 bg-accent px-6 py-2.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-accent/90"
+              className="flex items-center gap-2 bg-accent px-6 py-2.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-accent-deep focus:outline-none focus:bg-accent-deep"
             >
               APPLY TELEMETRY FILTER <span className="text-lg leading-none">→</span>
             </button>
@@ -197,8 +199,8 @@ export default function LiveTrafficPage() {
           <div className="flex items-center justify-between border-b border-border p-4">
             <div className="flex items-center gap-3">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75"></span>
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500"></span>
+                <span className="absolute inline-flex h-full w-full animate-ping bg-status-online opacity-75"></span>
+                <span className="relative inline-flex h-2 w-2 bg-status-online"></span>
               </span>
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-text-primary">
                 LIVE PIPELINE ACTIVE
@@ -211,24 +213,49 @@ export default function LiveTrafficPage() {
 
           <div className="flex-1 overflow-x-auto min-h-[400px]">
             {isLoading ? (
-              <div className="flex h-64 items-center justify-center font-mono text-sm text-text-muted">
-                Loading live traffic...
+              <div className="w-full animate-pulse p-6">
+                <div className="flex justify-between items-center border-b border-border pb-4 mb-4">
+                  <div className="h-2 w-24 bg-border" />
+                  <div className="h-2 w-24 bg-border" />
+                  <div className="h-2 w-32 bg-border" />
+                  <div className="h-2 w-16 bg-border" />
+                  <div className="h-2 w-20 bg-border" />
+                  <div className="h-2 w-24 bg-border" />
+                </div>
+                {[0, 1, 2, 3, 4, 5, 6].map(i => (
+                  <div key={i} className="flex justify-between items-center py-4 border-b border-border last:border-0">
+                    <div className="h-3 w-32 bg-border" />
+                    <div className="h-4 w-12 bg-border" />
+                    <div className="h-3 w-48 bg-border" />
+                    <div className="h-3 w-10 bg-border" />
+                    <div className="h-3 w-12 bg-border" />
+                    <div className="h-3 w-24 bg-border" />
+                  </div>
+                ))}
               </div>
             ) : error ? (
-              <div className="flex h-64 items-center justify-center font-mono text-sm text-accent">
-                Error loading live traffic data
+              <div className="flex h-64 flex-col items-center justify-center gap-4">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-accent-deep">
+                  Failed to load live traffic
+                </span>
+                <button
+                  onClick={() => globalThis.location.reload()}
+                  className="border border-border bg-surface px-4 py-2 font-mono text-[10px] uppercase tracking-widest text-text-primary hover:border-border-strong focus:outline-none focus:border-text-primary transition-colors"
+                >
+                  Retry
+                </button>
               </div>
             ) : events.length === 0 ? (
               <div className="flex h-[400px] flex-col items-center justify-center text-center">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-border">
+                <div className="mb-4 flex h-16 w-16 items-center justify-center border border-border">
                   <svg className="h-6 w-6 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
                 </div>
-                <h3 className="font-mono text-[14px] font-bold uppercase tracking-widest text-text-primary">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-text-primary">
                   NO PACKET HISTORY
                 </h3>
-                <p className="mt-2 text-sm text-text-muted">
+                <p className="mt-2 font-mono text-[10px] text-text-muted uppercase tracking-widest">
                   Start sending traffic to your API to see live telemetry.
                 </p>
               </div>
@@ -274,7 +301,7 @@ export default function LiveTrafficPage() {
                 <button
                   onClick={() => handlePageChange(Math.max(1, page - 1))}
                   disabled={page === 1}
-                  className="font-mono text-[10px] font-bold uppercase tracking-widest text-text-muted hover:text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="font-mono text-[10px] font-bold uppercase tracking-widest text-text-muted hover:text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus:underline"
                 >
                   ← PREVIOUS PAGE
                 </button>
@@ -284,7 +311,7 @@ export default function LiveTrafficPage() {
                 <button
                   onClick={() => handlePageChange(Math.min(totalPages, page + 1))}
                   disabled={page === totalPages}
-                  className="font-mono text-[10px] font-bold uppercase tracking-widest text-text-muted hover:text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="font-mono text-[10px] font-bold uppercase tracking-widest text-text-muted hover:text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus:underline"
                 >
                   NEXT PAGE →
                 </button>

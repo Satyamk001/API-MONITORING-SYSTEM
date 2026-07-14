@@ -1,4 +1,4 @@
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 
@@ -17,18 +17,22 @@ function RevealWrapper({
 }: RevealWrapperProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { amount: 0.1, once: true });
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <motion.div
       ref={ref}
       className={className}
-      initial={{
+      initial={prefersReducedMotion ? { opacity: 0 } : {
         opacity: 0,
         y: direction === 'up' ? 20 : 0,
         x: direction === 'left' ? -20 : 0,
       }}
       animate={isInView ? { opacity: 1, y: 0, x: 0 } : undefined}
-      transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94], delay }}
+      transition={prefersReducedMotion
+        ? { duration: 0.15, ease: 'easeOut', delay }
+        : { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94], delay }
+      }
     >
       {children}
     </motion.div>

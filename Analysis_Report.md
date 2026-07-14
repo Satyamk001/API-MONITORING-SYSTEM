@@ -493,39 +493,13 @@ User opens chat → Asks question → Gets AI-powered answer based on their data
 
 | Task | Complexity | Risk |
 |------|:----------:|:----:|
-| Add Redis caching layer for analytics queries | High | Medium |
 | Implement data export (CSV/XLSX) for analytics | Medium | Low |
-| Add scheduled cleanup job for old events | Medium | Low |
 | Add audit logging for admin actions | Medium | Low |
-| Migrate custom validation to Zod across all services | Medium | Low |
-| Add API versioning (`/api/v1/`) | Medium | Medium |
-| Configure proper CORS whitelist | Low | Low |
-| Add request/response DTOs to strip sensitive fields | Medium | Low |
-| Implement WebSocket/SSE for live traffic (replace polling) | High | Medium |
 
 **Dependencies**: Phase 2  
 **Expected Outcome**: Production-quality backend with caching, audit trail, real-time data.
 
 ---
-
-### Phase 5: Testing
-
-**Objectives**: Achieve comprehensive test coverage.
-
-| Task | Complexity | Risk |
-|------|:----------:|:----:|
-| Set up Jest/Vitest for backend | Medium | Low |
-| Unit tests for all services (auth, client, ingest, analytics, processor) | High | Low |
-| Unit tests for all repositories | Medium | Low |
-| Unit tests for middleware (authenticate, authorize, validate) | Medium | Low |
-| Integration tests for API routes | High | Medium |
-| Set up Vitest/React Testing Library for frontend | Medium | Low |
-| Component tests for key pages | High | Low |
-| Hook tests for all custom hooks | Medium | Low |
-| E2E tests with Playwright/Cypress | High | High |
-
-**Dependencies**: Phase 4  
-**Expected Outcome**: >80% test coverage; confidence in deployments.
 
 ---
 
@@ -536,72 +510,8 @@ User opens chat → Asks question → Gets AI-powered answer based on their data
 | Task | Complexity | Risk |
 |------|:----------:|:----:|
 | Add pagination to all list endpoints | Medium | Low |
-| Implement batch processing in consumer | High | Medium |
 | Add database query optimization and EXPLAIN analysis | Medium | Low |
 | Frontend: implement virtual scrolling for large tables | Medium | Low |
-| Frontend: optimize bundle splitting | Low | Low |
-| Add response compression (gzip) | Low | Low |
-
-**Dependencies**: Phase 5  
-**Expected Outcome**: Sub-200ms API responses; handle 10K+ events/sec.
-
----
-
-### Phase 7: Security Hardening
-
-**Objectives**: Production-grade security posture.
-
-| Task | Complexity | Risk |
-|------|:----------:|:----:|
-| Implement refresh token rotation | High | Medium |
-| Hash API keys at rest (store hash, show key once on creation) | High | High |
-| Enforce IP whitelist from ApiKey model | Medium | Low |
-| Add CSP headers configuration | Low | Low |
-| Implement brute-force protection (account lockout) | Medium | Low |
-| Add request signing for SDK | Medium | Medium |
-| Security audit of all dependencies | Low | Low |
-| Add HTTPS enforcement | Low | Low |
-
-**Dependencies**: Phase 6  
-**Expected Outcome**: OWASP-compliant security; safe for production traffic.
-
----
-
-### Phase 8: Deployment & DevOps
-
-**Objectives**: Production deployment infrastructure.
-
-| Task | Complexity | Risk |
-|------|:----------:|:----:|
-| Create production Docker Compose / Kubernetes manifests | High | Medium |
-| Set up CI/CD pipeline (GitHub Actions) | Medium | Low |
-| Configure environment-specific configs (.env.production) | Low | Low |
-| Set up Nginx reverse proxy with SSL | Medium | Low |
-| Configure frontend production build with correct API URL | Low | Low |
-| Set up database backups (PG + MongoDB) | Medium | Low |
-| Health check and readiness probes | Low | Low |
-
-**Dependencies**: Phase 7  
-**Expected Outcome**: One-command deployment; automated CI/CD.
-
----
-
-### Phase 9: Monitoring, Logging, Analytics & Maintenance
-
-**Objectives**: Operational excellence.
-
-| Task | Complexity | Risk |
-|------|:----------:|:----:|
-| Integrate structured logging (ELK/Loki) | High | Low |
-| Set up application metrics (Prometheus + Grafana) | High | Low |
-| Add uptime monitoring | Low | Low |
-| Implement error tracking (Sentry) | Medium | Low |
-| Build admin analytics dashboard (user counts, system health) | Medium | Low |
-| Set up alerting (PagerDuty/Slack notifications) | Medium | Low |
-| Documentation: API docs with Swagger/OpenAPI | Medium | Low |
-
-**Dependencies**: Phase 8  
-**Expected Outcome**: Full observability; self-documenting APIs; proactive alerting.
 
 ---
 

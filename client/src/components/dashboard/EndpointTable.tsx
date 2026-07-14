@@ -12,8 +12,8 @@ export function EndpointTable({ endpoints }: EndpointTableProps) {
   return (
     <div className="space-y-6">
       <RevealWrapper>
-        <SectionLabel number="04" text="RESOURCE MAPPING" />
-        <div className="font-display text-4xl font-extrabold uppercase leading-[0.8] mb-4">
+        <SectionLabel text="RESOURCE MAPPING" />
+        <div className="font-display text-4xl font-bold uppercase leading-[0.9] mb-4">
           <div className="text-text-primary">Top Active</div>
           <div className="text-text-secondary">Endpoints<span className="text-accent">.</span></div>
         </div>
@@ -26,7 +26,7 @@ export function EndpointTable({ endpoints }: EndpointTableProps) {
             <span className="font-mono text-[9px] uppercase tracking-widest text-dark-panel-text">
               METRICS // INGESTION_ROUTES
             </span>
-            <button onClick={() => navigate('/app/live-traffic')} className="flex items-center font-mono text-[9px] uppercase tracking-widest text-accent hover:text-[#c73d25] transition-colors">
+            <button onClick={() => navigate('/app/live-traffic')} className="flex items-center font-mono text-[9px] uppercase tracking-widest text-accent hover:text-accent-deep focus:outline-none focus:underline transition-colors">
               Full Resource Map
               <svg className="ml-2 h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
                 <path d="M5 12h14M12 5l7 7-7 7" />

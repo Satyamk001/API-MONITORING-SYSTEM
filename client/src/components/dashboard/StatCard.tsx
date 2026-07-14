@@ -13,7 +13,7 @@ export function StatCard({ title, value, unit, subtitle, variant = 'default', ch
   const valueColor = {
     default: 'text-text-primary',
     error: 'text-accent',
-    warning: 'text-[#f59e0b]'
+    warning: 'text-status-warning'
   }[variant];
 
   return (
